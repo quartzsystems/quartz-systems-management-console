@@ -449,11 +449,8 @@ impl Host {
         );
         std::thread::spawn(|| {
             let data = std::path::Path::new(release::DATA_DIR);
-            if let Err(e) = ::update::state_copy::confirmed(data) {
-                eprintln!("the copy of state was not dropped: {e}");
-            }
-            if let Err(e) = crate::ipl::carry::confirmed(data) {
-                eprintln!("the copies of the console's folders were not dropped: {e}");
+            if let Err(e) = ::update::state_copy::confirmed_set(data, crate::ipl::KEPT) {
+                eprintln!("the copies of state were not dropped: {e}");
             }
         });
     }

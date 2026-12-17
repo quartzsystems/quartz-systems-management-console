@@ -134,9 +134,11 @@ key, which the image trusts as `/qsmc/keys/system.pub`.
    back and compared, then marked pending by PID 1. A power loss before
    that leaves nothing pending.
 4. **Activated** by a restart after its confirmation page. Before the
-   pending slot's first IPL PID 1 keeps a copy of the state
-   (`update::state_copy`, `C3007065`), and of `mgmt`, `web`, `fetch` and `plans`
-   beside it (`lic/qsmcinit/src/ipl/carry.rs`).
+   pending slot's first IPL PID 1 keeps a copy of the state and of
+   `mgmt`, `web`, `fetch` and `plans` beside it, each with its owner
+   and mode (`update::state_copy` over `ipl::KEPT`, `C3007065`); the
+   copies are where earlier releases keep them, so a slot of theirs
+   that falls back finds them.
 5. **Confirmed** when the web server answers (`C3001095`, `C3007060`).
    A slot that does not confirm within 15 minutes is followed by the
    old slot with its state put back (`C3007070`), `A3001035` opening the

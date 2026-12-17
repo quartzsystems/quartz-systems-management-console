@@ -13,8 +13,6 @@
 //! media the installer runs after the clock, in place of the rest.
 
 #[cfg(target_os = "linux")]
-pub mod carry;
-#[cfg(target_os = "linux")]
 mod choose;
 #[cfg(target_os = "linux")]
 mod clock;
@@ -29,6 +27,38 @@ pub mod state;
 
 #[cfg(target_os = "linux")]
 pub use on_console::run;
+
+use ::update::state_copy::{Kept, STATE};
+
+/// Where the console's folders beside the state are copied across an
+/// update, under the data file system.
+pub const CARRY: &str = "update/carry";
+
+/// What an update keeps and a roll back puts back: `/data/state`, and
+/// the console's folders beside it, each its own service's: `mgmt/`
+/// (the managed systems and their pins), `web/` (the web certificate),
+/// `fetch/` (the download service's settings), `plans/` (the system
+/// plans and their deployments). Each copy is where V1R1M2 and earlier
+/// kept it, so a slot of theirs that falls back finds it.
+pub const KEPT: &[Kept] = &[
+    STATE,
+    Kept {
+        folder: "mgmt",
+        copy: "update/carry/mgmt",
+    },
+    Kept {
+        folder: "web",
+        copy: "update/carry/web",
+    },
+    Kept {
+        folder: "fetch",
+        copy: "update/carry/fetch",
+    },
+    Kept {
+        folder: "plans",
+        copy: "update/carry/plans",
+    },
+];
 
 #[cfg(target_os = "linux")]
 mod on_console {
@@ -46,7 +76,7 @@ mod on_console {
 
     use super::choose::Chooser;
     use super::cmdline::{self, Source};
-    use super::{clock, install, mounts, restore, state as state_step};
+    use super::{CARRY, KEPT, clock, install, mounts, restore, state as state_step};
     use crate::console::Console;
     use crate::host::{Host, table};
     use crate::product::QSMC;
@@ -230,10 +260,9 @@ mod on_console {
     }
 
     /// State across an update (`docs/UPDATES.md`): the pending slot's
-    /// first IPL copies it, the slot that comes back after it did not
-    /// confirm puts it back and takes a dump once the services are
-    /// ready. `/data/state` by `update::state_copy`, the console's other
-    /// folders by the same rule (`carry`).
+    /// first IPL copies [`KEPT`], the slot that comes back after it did
+    /// not confirm puts them back and takes a dump once the services are
+    /// ready (`update::state_copy`).
     fn update_state(host: &mut Host) {
         use ::update::state_copy::{self, Done, Ipl};
         use loadsource::record::{Ipl as Record, letter};
@@ -248,33 +277,17 @@ mod on_console {
             Record::FellBack { pending } => (Ipl::FellBack, Some(letter(pending))),
             Record::Normal => (Ipl::Normal, None),
         };
-        let data = Path::new(release::DATA_DIR);
-        let state = state_copy::before_state(data, ipl);
-        let others = super::carry::before_state(data, ipl);
-        let mut copied = matches!(state, Ok(Done::Copied));
-        let mut restored = matches!(state, Ok(Done::Restored));
-        if let Err(e) = &state {
-            host.line(&format!("the state across the update: {e}"));
-        }
-        for (folder, done) in others {
-            match done {
-                Ok(Done::Copied) => copied = true,
-                Ok(Done::Restored) => restored = true,
-                Ok(_) => {}
-                Err(e) => host.line(&format!("/data/{folder} across the update: {e}")),
-            }
-        }
-        if copied {
-            host.post(
+        match state_copy::before(Path::new(release::DATA_DIR), KEPT, ipl) {
+            Ok(Done::Copied) => host.post(
                 &refcode::UPDATE_STATE_KEPT,
-                &format!("{} and {}", state_copy::COPY, super::carry::COPIES),
-            );
-        }
-        if restored {
-            host.post(
+                &format!("{} and {CARRY}", state_copy::COPY),
+            ),
+            Ok(Done::Restored) => host.post(
                 &refcode::UPDATE_STATE_RESTORED,
-                "/data/state, mgmt, web and fetch as they were before the update",
-            );
+                "/data/state, mgmt, web, fetch and plans as they were before the update",
+            ),
+            Ok(_) => {}
+            Err(e) => host.line(&format!("the state across the update: {e}")),
         }
         if let Some(slot) = fell {
             host.dump_when_ready
@@ -427,5 +440,26 @@ mod on_console {
         identity(&mut host);
         services(&mut host);
         host.run()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_copies_stay_where_earlier_releases_look() {
+        let pairs: Vec<(&str, &str)> = KEPT.iter().map(|k| (k.folder, k.copy)).collect();
+        assert_eq!(
+            pairs,
+            [
+                ("state", "update/state-copy"),
+                ("mgmt", "update/carry/mgmt"),
+                ("web", "update/carry/web"),
+                ("fetch", "update/carry/fetch"),
+                ("plans", "update/carry/plans"),
+            ]
+        );
+        assert!(KEPT[1..].iter().all(|k| k.copy.starts_with(CARRY)));
     }
 }
