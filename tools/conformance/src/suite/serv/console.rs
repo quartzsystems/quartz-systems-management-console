@@ -49,7 +49,10 @@ const RETAKEN: [&str; 1] = ["/data/state/inventory.toml"];
 
 /// The files of `a` and `b` that differ, or that one has alone, but
 /// what every IPL takes again.
-fn differ(a: &BTreeMap<String, (u64, u64)>, b: &BTreeMap<String, (u64, u64)>) -> Vec<String> {
+pub(crate) fn differ(
+    a: &BTreeMap<String, (u64, u64)>,
+    b: &BTreeMap<String, (u64, u64)>,
+) -> Vec<String> {
     a.keys()
         .chain(b.keys())
         .filter(|k| !RETAKEN.contains(&k.as_str()))

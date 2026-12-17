@@ -22,6 +22,7 @@ mod events;
 mod host;
 mod local;
 mod pages;
+mod previous;
 mod real;
 mod streams;
 
@@ -78,14 +79,14 @@ fn version() -> [u32; 3] {
     [(); 3].map(|()| v.next().unwrap_or(0))
 }
 
-/// The console's release, `VERSION`'s: `V1R1M2`.
+/// The console's release, `VERSION`'s: `V1R1M3`.
 pub fn qsmc_here() -> String {
     let [v, r, m] = version();
     format!("V{v}R{r}M{m}")
 }
 
 /// The release the test image's update variants are built as, one
-/// modification on: `V1R1M3`.
+/// modification on: `V1R1M4`.
 pub fn qsmc_next() -> String {
     qsmc_on(1)
 }
@@ -253,6 +254,7 @@ pub fn lab_streams(b: &mut Browser, release: &str) -> Result<Server, String> {
 pub const NAMED: &[(&str, SuiteFn)] = &[
     ("serv-real-host", real::host),
     ("serv-real-standalone", real::standalone),
+    ("serv-previous", previous::previous),
 ];
 
 /// Wait until what `mgmtd` keeps of both systems' servicing is whole:
