@@ -300,18 +300,21 @@ pub fn eight(g: &mut Gate<'_, '_>) -> Result<String, String> {
         confirmed(b, &p.at("shutdown"), &[("how", "imm")], "QMC3102")?;
         p.reaches(b, "Not activated", Duration::from_mins(5))?;
     }
-    confirmed(
-        b,
-        &format!("/qsmc/confirm/partition-delete?ms={name}&p={}", p.id),
-        &[],
-        "QMC3133",
-    )?;
-    confirmed(
-        b,
-        &format!("/qsmc/confirm/switch-delete?ms={name}&n={SWITCH}"),
-        &[],
-        qmcmsg::SWITCH_DELETED.id,
-    )?;
+    // Each a confirmation page itself: OK there, its disk kept.
+    for (to, id) in [
+        (
+            format!("/qsmc/confirm/partition-delete?ms={name}&p={}", p.id),
+            qmcmsg::PARTITION_DELETED.id,
+        ),
+        (
+            format!("/qsmc/confirm/switch-delete?ms={name}&n={SWITCH}"),
+            qmcmsg::SWITCH_DELETED.id,
+        ),
+    ] {
+        let html = page(b, &to)?;
+        let r = post_on(b, &html, &to, ("ok", "OK"), &[])?;
+        expect(b, &r, id)?;
+    }
     let eth = format!("/qsmc/server/{name}/virtual/ethernet");
     until(
         "the partition and switch gone",
