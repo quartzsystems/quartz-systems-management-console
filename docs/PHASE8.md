@@ -664,14 +664,15 @@ and step 5's, waits on QS/VS.
 | `f4b57224f3649063f12b05fbf258f1a0f6844d2a98cb79e53df58245289efe5f` | `qsmc-db.cer` |
 | `35320fac40ad31e3dc0b56eead0c2cf323bfda61d866c6c219907800508a837b` | `stream/index.toml` |
 
-The tag goes on `a1b81dd` or a later commit that changes documents
-alone; a release from any other commit is built and recorded again.
+Tagged `v1.1.3` on `a1b81dd` and published by release run
+50054414874, built twice again from the tag: its `SHA256SUMS` is this
+table, file for file.
 
 ### Not done
 
 - BLOCKED(phase8): a device released from the I/O tab: QS/VS's hello at `cdc7db3` leaves bit 29 out (open question 53).
 - BLOCKED(phase8): the joint gate runs by hand: CI builds neither QS/VS's ISO nor QS/400's.
-- NEEDS-CODY: the tag `v1.1.3` and the GitHub release on it; the steps of
+- NEEDS-CODY: the steps of
   `docs/QUALIFICATION.md` on real machines; the design's answers
   (`docs/DESIGN_REVIEW.md`, its Recommended column); open question 52
   (HSTS); QS/VS's open question 40.
