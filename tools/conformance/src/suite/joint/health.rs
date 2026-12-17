@@ -62,7 +62,18 @@ pub struct Health {
     problems: Vec<u64>,
     /// The problems each step opened, as it was allowed to.
     pub caused: Vec<(String, Vec<u64>)>,
+    /// The problems of a fault already written as an open question:
+    /// the step, the problem's number and the question.
+    pub known: Vec<(String, u64, &'static str)>,
 }
+
+/// Faults of the other products the gate has found and written as open
+/// questions (`docs/OPEN_QUESTIONS.md`): a problem with one of these
+/// codes is reported, not failed on.
+const KNOWN: [(&str, &str); 1] = [(
+    "A2009030",
+    "open question 54, a partition's first hello says Normal before it knows (QS/400)",
+)];
 
 impl Health {
     /// The first readings.
@@ -78,6 +89,7 @@ impl Health {
             host,
             problems,
             caused: Vec::new(),
+            known: Vec::new(),
         })
     }
 
@@ -130,18 +142,27 @@ impl Health {
             .copied()
             .filter(|n| !self.problems.contains(n))
             .collect();
-        if !new.is_empty() {
+        let mut rest = Vec::new();
+        for n in new {
+            let t = page(&mut c.browser, &format!("/qsmc/event/{n}"))
+                .map(|t| text_of(&t, &format!("Serviceable event {n}")))
+                .unwrap_or_default();
+            match KNOWN
+                .iter()
+                .find(|(code, _)| t.contains(&format!("Reference code {code}")))
+            {
+                Some((_, question)) => self.known.push((step.to_string(), n, question)),
+                None => rest.push((n, t)),
+            }
+        }
+        if !rest.is_empty() {
             if opens {
-                self.caused.push((step.to_string(), new.clone()));
+                self.caused
+                    .push((step.to_string(), rest.iter().map(|(n, _)| *n).collect()));
             } else {
-                let shown: Vec<String> = new
+                let shown: Vec<String> = rest
                     .iter()
-                    .map(|n| {
-                        let t = page(&mut c.browser, &format!("/qsmc/event/{n}"))
-                            .map(|t| text_of(&t, &format!("Serviceable event {n}")))
-                            .unwrap_or_default();
-                        format!("{n}: {}", t.chars().take(600).collect::<String>())
-                    })
+                    .map(|(n, t)| format!("{n}: {}", t.chars().take(600).collect::<String>()))
                     .collect();
                 wrong.push(format!("problems no step caused: {}", shown.join(" | ")));
             }

@@ -153,11 +153,25 @@ pub fn gate(run: &Run<'_>) -> Result<String, String> {
                 .iter()
                 .map(|(s, n)| format!("{s} {n:?}"))
                 .collect();
+            let known: Vec<String> = g
+                .health
+                .known
+                .iter()
+                .map(|(s, n, q)| format!("problem {n} after {s}: {q}"))
+                .collect();
             format!(
                 "10. no service of either product restarted from one IPL to the next the gate \
-                 made; the problems opened were the steps' own ({}); dumps free of every \
+                 made; the problems opened were the steps' own ({}){}; dumps free of every \
                  password, key and hash: {d}",
-                caused.join(", ")
+                caused.join(", "),
+                if known.is_empty() {
+                    String::new()
+                } else {
+                    format!(
+                        ", but for faults written as open questions: {}",
+                        known.join("; ")
+                    )
+                }
             )
         })
     } else {
