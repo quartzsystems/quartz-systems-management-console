@@ -511,7 +511,15 @@ impl Host for Env {
 
     fn history(&mut self) -> Vec<LogLine> {
         let zone = self.zone();
-        log(&[logd::files::HISTORY.to_string()], |v| {
+        // Every file of the history, which `base/logd` bounds and cuts,
+        // newest first.
+        let dir = Path::new(release::DATA_DIR).join("log");
+        let files: Vec<String> = logd::files::history_files(&dir)
+            .iter()
+            .rev()
+            .filter_map(|f| f.file_name().map(|n| n.to_string_lossy().into_owned()))
+            .collect();
+        log(&files, |v| {
             let code = v["code"].as_str()?;
             Some(LogLine {
                 time: stamp(zone, v),
