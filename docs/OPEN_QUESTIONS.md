@@ -867,3 +867,21 @@ host whose hello says it, so V1R1M3 leaves device release out (Section
 2 of its handoff) and the joint gate's step 2 and step 5 list it as
 waiting. For QS/VS: the hello says bit 29; then device release from the
 I/O tab, with its suites, and the gate's two steps.
+
+## 54. A partition's first hello says Normal before it knows (QS/400)
+
+Found by the joint gate's step 4 (Phase 8, V1R1M3), QS/400 at
+`523c7f6`, QS/VS at `cdc7db3`. A partition activated from D in Manual
+installs its Licensed Internal Code, then IPLs from its load source with
+no mode on its command line (`slic: slot A, mode None`) and reads
+Manual from its LIC record a moment later (`mode Manual from LIC
+override`). Its service agent's hello in between says Normal:
+`guestagent`'s `qsid::serve::hello` makes any mode but `manual` Normal,
+and the status has none yet. QS/VS's `partd` compares the hello with the
+activation's keylock once, and opens `A2009030 Partition identity
+differs` ("its keylock is normal; the definition has manual"). The hello
+sent once the record is read says Manual, but the problem stays open.
+For QS/400: no keylock in the hello until `slic` has one (QSI's
+`Keylock` is open, and `partd` compares Normal and Manual only), as an
+empty serial number is not compared now. The gate reports this problem
+by its code and this question, and fails on any other.
