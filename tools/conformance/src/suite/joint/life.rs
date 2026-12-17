@@ -400,8 +400,15 @@ pub fn five(g: &mut Gate<'_, '_>) -> Result<String, String> {
         if field(&s, &p.at("settings"), "src") != "A" {
             return Err("the IPL source is not A after Settings".into());
         }
+    }
+    // A running partition's configuration is what a profile saves.
+    up(g, PROFILE, "Normal")?;
+    {
+        let b = &mut g.c.browser;
         let r = post_form(b, &p.at("profiles?save=1"), ("ok", "OK"), &[("n", RUN)])?;
         expect(b, &r, "QMC3202")?;
+        confirmed(b, &p.at("shutdown"), &[("how", "imm")], "QMC3102")?;
+        p.reaches(b, "Not activated", Duration::from_mins(10))?;
     }
     up(g, RUN, "Normal")?;
     said.push(format!(
