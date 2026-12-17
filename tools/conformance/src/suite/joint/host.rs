@@ -226,6 +226,36 @@ impl<'a> Host<'a> {
         ch.status()
     }
 
+    /// Copy the host's logs (`/data/log`: the system log, the code
+    /// history, each boot's kernel log) under `to`, each file to 1 MiB,
+    /// for a step that failed: the files kept.
+    pub fn keep_logs(&mut self, to: &std::path::Path) -> Vec<String> {
+        let Some(at) = self.machine.hook.clone() else {
+            return Vec::new();
+        };
+        let deadline = Instant::now() + Duration::from_secs(30);
+        let Ok(mut ch) = Channel::connect(&at, deadline) else {
+            return Vec::new();
+        };
+        let _ = std::fs::create_dir_all(to);
+        let mut kept = Vec::new();
+        let mut todo = vec!["/data/log".to_string()];
+        while let Some(dir) = todo.pop() {
+            for name in ch.ls(&dir).unwrap_or_default() {
+                let path = format!("{dir}/{name}");
+                if ch.ls(&path).is_ok() {
+                    todo.push(path);
+                } else if let Ok(bytes) = ch.cat(&path) {
+                    let file = to.join(path.trim_start_matches('/').replace('/', "_"));
+                    if std::fs::write(&file, bytes).is_ok() {
+                        kept.push(file.display().to_string());
+                    }
+                }
+            }
+        }
+        kept
+    }
+
     /// A command of QEMU's monitor.
     ///
     /// # Errors

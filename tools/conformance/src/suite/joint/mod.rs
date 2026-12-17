@@ -136,7 +136,11 @@ pub fn gate(run: &Run<'_>) -> Result<String, String> {
         match r {
             Ok(s) => said.push(format!("{n}. {s}")),
             Err(e) => {
-                failed = Some(format!("step {n} ({what}): {e}"));
+                let kept = g.host.keep_logs(&run.file("host-logs"));
+                failed = Some(format!(
+                    "step {n} ({what}): {e} (the host's logs: {} files under host-logs)",
+                    kept.len()
+                ));
                 break;
             }
         }
