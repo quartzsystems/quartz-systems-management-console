@@ -344,19 +344,17 @@ pub fn five(g: &mut Gate<'_, '_>) -> Result<String, String> {
         if !shows(&t, "QMC5003") {
             return Err(format!("22 in manual: {}", message_of(&t)));
         }
-        let prefix = format!("/qsmc/dumps/download?d={}:{}:", p.host, p.id);
+        let prefix = format!("{}:{}:", p.host, p.id);
+        let old = super::health::dump_keys(&before);
         let mut key = String::new();
         until(
             "the partition's dump listed",
             Duration::from_mins(20),
             || {
                 let t = page(b, "/qsmc/dumps?rows=100")?;
-                key = t
-                    .split(&prefix)
-                    .skip(1)
-                    .filter_map(|s| s.split('"').next())
-                    .map(|k| format!("{}:{}:{k}", p.host, p.id))
-                    .find(|k| !before.contains(k.as_str()))
+                key = super::health::dump_keys(&t)
+                    .into_iter()
+                    .find(|k| k.starts_with(&prefix) && !old.contains(k))
                     .unwrap_or_default();
                 Ok(!key.is_empty())
             },

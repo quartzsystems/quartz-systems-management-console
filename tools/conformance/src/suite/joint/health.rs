@@ -247,10 +247,8 @@ pub fn dumps_clean(
     })?;
     if let Some(host) = host {
         keys.extend(
-            list.split("/qsmc/dumps/download?d=")
-                .skip(1)
-                .filter_map(|s| s.split('"').next())
-                .map(|k| k.replace("&amp;", "&"))
+            dump_keys(&list)
+                .into_iter()
                 .filter(|k| k.starts_with(&format!("{host}:0:"))),
         );
         keys.dedup();
@@ -274,6 +272,37 @@ pub fn dumps_clean(
         looked.push(format!("{key} ({} files)", files.len()));
     }
     Ok(looked.join(", "))
+}
+
+/// The dumps' keys the Dumps page links, decoded: the links' query
+/// encodes them (`QSVSJOINT%3A1%3A...`).
+pub(super) fn dump_keys(html: &str) -> Vec<String> {
+    html.split("/qsmc/dumps/download?d=")
+        .skip(1)
+        .filter_map(|s| s.split(['"', '&']).next())
+        .map(decode)
+        .collect()
+}
+
+/// `s` with its `%XX` escapes decoded.
+fn decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%'
+            && let Some(v) = s
+                .get(i + 1..i + 3)
+                .and_then(|h| u8::from_str_radix(h, 16).ok())
+        {
+            out.push(v);
+            i += 3;
+        } else {
+            out.push(b[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// A page's words from its last `from` on (its heading, past the
@@ -305,6 +334,16 @@ fn text_of(html: &str, from: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_dump_key_is_read_decoded() {
+        let html = "<a href=\"/qsmc/dumps/download?d=QSVSJOINT%3A1%3AJPART-17.core\">x</a>\
+                    <a href=\"/qsmc/dumps/download?d=%3A0%3AQSMCDUMP-1.zip&amp;y=1\">";
+        assert_eq!(
+            dump_keys(html),
+            ["QSVSJOINT:1:JPART-17.core", ":0:QSMCDUMP-1.zip"]
+        );
+    }
 
     #[test]
     fn an_event_is_read_from_its_heading() {
