@@ -188,7 +188,7 @@ pub fn two(g: &mut Gate<'_, '_>) -> Result<String, String> {
     let mut st = String::new();
     until("the mirrored pool", Duration::from_mins(3), || {
         st = row(&page(b, &store)?, POOL).to_string();
-        Ok(st.contains("Mirrored"))
+        Ok(st.contains(">mirrored ("))
     })
     .map_err(|e| format!("{e}: {}", crate::suite::parts::plain(&st)))?;
     until("the pool designated", Duration::from_mins(3), || {
