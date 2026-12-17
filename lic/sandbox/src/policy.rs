@@ -9,8 +9,8 @@
 
 use confine::bpf::Rule;
 
-use confine::landlock::{Access, Rules};
 pub use crate::service::{ALL, Service};
+use confine::landlock::{Access, Rules};
 
 /// A service's whole policy.
 #[derive(Clone, Debug)]

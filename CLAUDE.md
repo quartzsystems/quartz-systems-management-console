@@ -264,7 +264,7 @@ cargo run -p build -- test            Phase 0's steps on the release image, then
 cargo run -p build -- test --suite mgmt-host   suite 10 on a real QS/VS host: QSMC_QSVS_DISK names its installed test disk
 cargo run -p build -- test --suite plans-real-host   Phase 7's suite 12 on the same disk: a plan of a real host deployed back to it
 cargo run -p sim --bin qsmcsim        the prototype's managed systems on the network, told what to do on standard input
-cargo run -p build -- fuzz            the fuzzer with coverage counters, every target 60 s (--target NAME, --secs N)
+cargo run -p build -- fuzz            the fuzzer with coverage counters, every target 60 s, by base/buildaid (--target NAME, --secs N, --jobs N, --save-corpus)
 cargo run -p build -- test --suite <name>   one step or suite; `list` lists them
 cargo run -p build -- test --media iso   the installation ISO
 cargo run -p build -- loadsource a.img [b.img]   a load source (two files: mirrored) from the built UKIs

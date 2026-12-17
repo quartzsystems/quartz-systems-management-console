@@ -108,7 +108,7 @@ jobs:
         if: failure()
         with:
           name: fuzz-findings
-          path: tools/fuzz/crashes
+          path: target/fuzz/crashes
 
   soak:
     name: a half-hour soak

@@ -2,12 +2,15 @@
 // licensed under the terms of the MIT license which can be found in the
 // root directory of this project.
 
-//! `qsmcfuzz list | run TARGET [SECS] | all [SECS]`: QS/MC's readers of
-//! bytes from outside, run under QS/400's fuzzer (`fuzz::engine`), whose
-//! coverage counters `build fuzz` switches on. Corpora are under
-//! `tools/fuzz/corpus/<target>/`, findings under `tools/fuzz/crashes/`.
+//! `qsmcfuzz list | run TARGET [--secs N] [--crashes DIR] [--corpus DIR]
+//! [--save]`: QS/MC's readers of bytes from outside, run under QS/400's
+//! fuzzer (`fuzz::engine`). `build fuzz` builds it with coverage
+//! counters and runs it as `base/buildaid`'s `fuzz` runs a product's
+//! fuzzer. Corpora are under `tools/fuzz/corpus/<target>/`, what a run
+//! finds under `<crashes>/<target>/`; a run keeps what it finds in the
+//! corpus only with `--save`.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -307,15 +310,34 @@ interfaces = []
     },
 ];
 
-fn dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+/// Where a run's corpus is: the kept one with `save`, else a copy of
+/// it beside the crashes, so the repository's is left as it is.
+fn work(target: &str, crashes: &Path, corpus: &Path, save: bool) -> std::io::Result<PathBuf> {
+    let kept = corpus.join(target);
+    if save {
+        return Ok(kept);
+    }
+    let copy = crashes.join("..").join("corpus-run").join(target);
+    if copy.exists() {
+        std::fs::remove_dir_all(&copy)?;
+    }
+    std::fs::create_dir_all(&copy)?;
+    if let Ok(dir) = std::fs::read_dir(&kept) {
+        for e in dir.flatten() {
+            if e.file_type().is_ok_and(|t| t.is_file()) {
+                std::fs::copy(e.path(), copy.join(e.file_name()))?;
+            }
+        }
+    }
+    Ok(copy)
 }
 
-fn run(t: &Target, secs: u64) -> std::io::Result<bool> {
+/// One run of `t`: what it found is a failure.
+fn run(t: &Target, secs: u64, crashes: &Path, corpus: &Path, save: bool) -> std::io::Result<bool> {
     let o = Options {
         time: Duration::from_secs(secs),
-        corpus: dir().join("corpus").join(t.name),
-        crashes: dir().join("crashes").join(t.name),
+        corpus: work(t.name, crashes, corpus, save)?,
+        crashes: crashes.join(t.name),
         hang: Duration::from_secs(10),
         seed: std::env::var("QSMC_FUZZ_SEED")
             .ok()
@@ -323,70 +345,67 @@ fn run(t: &Target, secs: u64) -> std::io::Result<bool> {
             .unwrap_or(0),
     };
     let r = engine::fuzz(t, &o)?;
+    for (place, file) in &r.crashes {
+        println!("{}: {place}\n    -> {}", t.name, file.display());
+    }
+    // The last line is the one `build fuzz` shows.
     println!(
-        "{:<15} {:>10} execs  {:>6} in corpus  {:>7} edges  {} finding(s)",
+        "fuzz {:<15} {:>10} execs  {:>6} in corpus  {:>7} edges  {} finding(s)",
         t.name,
         r.execs,
         r.corpus,
         r.covered,
         r.crashes.len()
     );
-    for (place, file) in &r.crashes {
-        println!(
-            "                {place}\n                -> {}",
-            file.display()
-        );
-    }
     Ok(r.crashes.is_empty())
+}
+
+fn usage() -> ExitCode {
+    eprintln!(
+        "usage: qsmcfuzz list | run <target> [--secs N] [--crashes DIR] [--corpus DIR] [--save]"
+    );
+    ExitCode::from(2)
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let secs = |i: usize| args.get(i).and_then(|s| s.parse().ok()).unwrap_or(60);
-    let chosen: Vec<&Target> = match args.first().map(String::as_str) {
+    match args.first().map(String::as_str) {
+        Some("list") => {
+            for t in TARGETS {
+                println!("{:<18} {}", t.name, t.what);
+            }
+            ExitCode::SUCCESS
+        }
         Some("run") => {
             let wanted = args.get(1).map(String::as_str);
             let Some(t) = TARGETS.iter().find(|t| Some(t.name) == wanted) else {
-                eprintln!("run TARGET [SECS]: no target {wanted:?}");
-                return ExitCode::FAILURE;
+                return usage();
             };
-            vec![t]
-        }
-        Some("all") => TARGETS.iter().collect(),
-        _ => {
-            println!(
-                "{} targets; coverage {}",
-                TARGETS.len(),
-                if fuzz::cov::instrumented() {
-                    "on"
-                } else {
-                    "off (build with `build fuzz`)"
+            let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+            let (mut secs, mut save) = (60, false);
+            let (mut crashes, mut corpus) = (here.join("crashes"), here.join("corpus"));
+            let mut rest = args[2..].iter();
+            while let Some(flag) = rest.next() {
+                if flag == "--save" {
+                    save = true;
+                    continue;
                 }
-            );
-            for t in TARGETS {
-                println!("{:<15} {}", t.name, t.what);
+                match (flag.as_str(), rest.next()) {
+                    ("--secs", Some(v)) => secs = v.parse().unwrap_or(secs),
+                    ("--crashes", Some(v)) => crashes = PathBuf::from(v),
+                    ("--corpus", Some(v)) => corpus = PathBuf::from(v),
+                    _ => return usage(),
+                }
             }
-            return ExitCode::SUCCESS;
-        }
-    };
-    let time = secs(if args.first().map(String::as_str) == Some("run") {
-        2
-    } else {
-        1
-    });
-    let mut clean = true;
-    for t in chosen {
-        match run(t, time) {
-            Ok(ok) => clean &= ok,
-            Err(e) => {
-                eprintln!("{}: {e}", t.name);
-                clean = false;
+            match run(t, secs, &crashes, &corpus, save) {
+                Ok(true) => ExitCode::SUCCESS,
+                Ok(false) => ExitCode::FAILURE,
+                Err(e) => {
+                    println!("fuzz {}: {e}", t.name);
+                    ExitCode::FAILURE
+                }
             }
         }
-    }
-    if clean {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
+        _ => usage(),
     }
 }

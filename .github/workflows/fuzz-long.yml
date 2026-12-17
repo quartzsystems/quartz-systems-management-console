@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Toolchain (rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
-      - run: cargo run -q -p build -- fuzz --target ${{ matrix.target }} --secs ${{ inputs.secs }}
+      - run: cargo run -q -p build -- fuzz --target ${{ matrix.target }} --secs ${{ inputs.secs }} --save-corpus
       - name: The corpus
         if: always()
         run: |
@@ -50,6 +50,6 @@ jobs:
           name: fuzz-${{ matrix.target }}
           retention-days: 14
           path: |
-            tools/fuzz/crashes/${{ matrix.target }}
+            target/fuzz/crashes/${{ matrix.target }}
             tools/fuzz/corpus/${{ matrix.target }}
           if-no-files-found: ignore

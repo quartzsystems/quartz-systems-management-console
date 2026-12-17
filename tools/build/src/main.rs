@@ -119,7 +119,8 @@ enum Command {
         suite: Option<String>,
     },
     /// Build the fuzzer with coverage counters and run its targets
-    /// (`tools/fuzz`): a backup's reader and the certificate import.
+    /// (`tools/fuzz`), as `base/buildaid` runs a product's fuzzer; what
+    /// a target finds is under `<target>/fuzz/crashes/`.
     Fuzz {
         /// Only this target.
         #[arg(long)]
@@ -127,6 +128,12 @@ enum Command {
         /// Seconds each.
         #[arg(long, default_value_t = 60)]
         secs: u64,
+        /// Targets run at a time.
+        #[arg(long, default_value_t = 1)]
+        jobs: usize,
+        /// Write back what each run kept into `tools/fuzz/corpus`.
+        #[arg(long)]
+        save_corpus: bool,
     },
     /// A release from a clean tree, signed with the release keys and
     /// never a development key, built twice and compared:
@@ -265,7 +272,19 @@ fn main() -> Result<()> {
             let test = context(Image::Test, cli.verbose, None)?;
             host::testrun::test(&release, &test, media, suite.as_deref())?;
         }
-        Command::Fuzz { target, secs } => host::fuzz::fuzz(&ctx, target.as_deref(), secs)?,
+        Command::Fuzz {
+            target,
+            secs,
+            jobs,
+            save_corpus,
+        } => buildaid::fuzz::fuzz(
+            &ctx,
+            &host::FUZZER,
+            target.as_deref(),
+            secs,
+            jobs,
+            save_corpus,
+        )?,
         Command::Doctor => buildkit::host::doctor::doctor(&ctx)?,
         Command::Deny => buildkit::host::deny::deny(&ctx)?,
         Command::Notices { check } => {
