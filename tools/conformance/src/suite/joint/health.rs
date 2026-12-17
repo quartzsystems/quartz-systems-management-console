@@ -8,6 +8,7 @@
 //! cause, and both products' dumps free of secrets.
 
 use std::collections::BTreeMap;
+use std::time::Duration;
 
 use supervise::control::HostStatus;
 
@@ -217,7 +218,12 @@ pub fn dumps_clean(
         .map(|r| format!("{}{r}.zip", consdump::KIND.prefix))
         .ok_or("the message names no dump")?;
     let mut keys = vec![format!(":0:{name}")];
-    let list = page(b, "/qsmc/dumps?rows=100")?;
+    // Taken after the answer: listed once it is written.
+    let mut list = String::new();
+    crate::suite::mgmt::until("the console's dump written", Duration::from_mins(2), || {
+        list = page(b, "/qsmc/dumps?rows=100")?;
+        Ok(list.contains(&name))
+    })?;
     if let Some(host) = host {
         keys.extend(
             list.split("/qsmc/dumps/download?d=")

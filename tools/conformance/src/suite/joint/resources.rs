@@ -150,10 +150,19 @@ pub fn two(g: &mut Gate<'_, '_>) -> Result<String, String> {
         &[("to", SWITCH), ("v", "1"), ("mtu", "1500"), ("u", &up)],
     )?;
     expect(b, &r, "QMC2425")?;
+    // The form's value is the interface's location; the switch's row
+    // names the interface, as the form does beside it.
+    let name = form
+        .split(&format!("value=\"{up}\""))
+        .nth(1)
+        .and_then(|s| s.split("<span class=\"grey\">").nth(1))
+        .and_then(|s| s.split([',', '<']).next())
+        .map(str::to_string)
+        .ok_or_else(|| format!("the switch form names no interface at {up}"))?;
     let mut shown = String::new();
     until("the switch and its uplink", Duration::from_mins(2), || {
         shown = row(&page(b, &eth)?, SWITCH).to_string();
-        Ok(shown.contains(&up))
+        Ok(shown.contains(&format!(">{name} ")) || shown.contains(&format!(">{name}<")))
     })
     .map_err(|e| format!("{e}: {}", crate::suite::parts::plain(&shown)))?;
     let form = page(b, &pool)?;
@@ -213,7 +222,7 @@ pub fn two(g: &mut Gate<'_, '_>) -> Result<String, String> {
         Ok(page(b, &store)?.contains(VDISK))
     })?;
     Ok(format!(
-        "switch {SWITCH} with its uplink on {up}; pool {POOL} mirrored on {a} and {bb} with {spare} \
+        "switch {SWITCH} with its uplink on {name} ({up}); pool {POOL} mirrored on {a} and {bb} with {spare} \
          its hot spare ({made}), the media repository, virtual disk {VDISK} in it; {WAITS}"
     ))
 }
