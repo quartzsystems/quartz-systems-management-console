@@ -1,10 +1,14 @@
-# Qualifying QS/MC V1R0M0
+# Qualifying QS/MC V1R1M3
 
 Every `NEEDS-CODY` item of Phases 0 to 8 in one runbook, in the order to
-run them. Each step names its pages or panels, what to expect, and what
-to record. The tag waits on all of them (`docs/RELEASE_NOTES_V1R0M0.md`).
-Record each result in a copy of the table at the end, with the date,
-the machine and the build.
+run them: what a real machine, a person or Cody's keys show beyond what
+the suites do. Each step names its pages or panels, what to expect, and
+what to record. Since V1R1M3 the joint gate (`joint-host`,
+`joint-standalone`, `docs/PHASE8.md`) runs a console beside a real QS/VS
+host under QEMU, with no simulator; each step of section 5 says what of
+it the gate now shows, and what still needs the Dell. Record each result
+in a copy of the table at the end, with the date, the machine and the
+build.
 
 The machines: a console machine (any x86_64 server or PC that meets
 `docs/INSTALL.md`'s table), a hypervisor for the virtual console (KVM,
@@ -29,8 +33,8 @@ machine able to run a standalone QS/400.
    `QSMC_SB_CERT_B64`). **Record:** done or not.
 5. Build the release candidate from a clean tree:
    `QSMC_SIGNING_KEY=… QSMC_SB_KEY=… QSMC_SB_CERT=… QSMC_STREAM_KEYS=…
-   cargo run -p build -- release 1.0.0`. Expect "built a second time:
-   every file the same" and `target/release/V1R0M0/`.
+   cargo run -p build -- release 1.1.3`. Expect "built a second time:
+   every file the same" and `target/release/V1R1M3/`.
    **Record:** `SHA256SUMS`.
 
 ## 2. The processor's features
@@ -84,38 +88,54 @@ machine able to run a standalone QS/400.
    the console's Servers, Add the host with it (`mgmt-pair`'s steps).
    Expect the host Connected on Connectivity. **Record:** the host's
    release and build, and the console's certificate fingerprint as the
-   host shows it.
+   host shows it. *Under QEMU:* the gate's step 1, both installed from
+   their ISOs and the password read at Service Tools.
 2. **A partition created and QS/400 installed through the terminal
    window.** Create a partition with the wizard, load QS/400's
    installation image (Virtual optical, upload), activate it from D
    attended, and answer the install in the terminal window. Expect its
    codes as they happen on the partition's row, the console at QS/400's
    sign-on, and function 21. **Record:** the codes seen, the time the
-   install took, any key that did not reach the partition.
+   install took, any key that did not reach the partition. *Under QEMU:*
+   the gate's step 4, every screen answered in the window; the Dell's
+   speed and a person's keyboard remain.
 3. **A disk pulled and its event read.** Pull a pool's disk from the
    Dell. Expect a Serviceable event at the console with the host's code
    and the disk's location; repair it as the event's guided repair says;
    expect the event closed. **Record:** the event's number, code and
-   location.
-4. **The host updated and rolled back.** Publish a QS/VS V1R0M1 signed
-   by the qsvs stream's release key on the stream; install it on the
-   host from Code updates. Expect it confirmed and Connected again.
+   location. *Under QEMU:* the gate's step 6, a unit taken from under
+   the host by QEMU and rebuilt to the hot spare; a disk pulled by hand
+   from a real backplane remains.
+4. **The host updated and rolled back.** Publish QS/VS's next release,
+   signed by the qsvs stream's release key, on the stream; install it on
+   the host from Code updates. Expect it confirmed and Connected again.
    Then install one that cannot confirm (QS/VS's own broken build) and
-   expect the host back on V1R0M0. **Record:** each outcome and time.
-5. **The console updated and rolled back.** The same for the console
-   with a QS/MC V1R1M3 on the `qsmc` stream, and from a removable volume
-   at the local console's option 8. Expect each confirmed with its state
+   expect the host back on the release before. **Record:** each outcome
+   and time. *Under QEMU:* the gate's step 7, with a V1R0M2 under QS/VS's
+   CI key and its `fail-trial` hook; Cody's release keys and the Dell's
+   firmware remain.
+5. **The console updated and rolled back.** A console on V1R1M2 takes
+   V1R1M3 from the `qsmc` stream, and from a removable volume at the
+   local console's option 8. Expect each confirmed with its state
    migrated after the confirmation and its systems Connected again; a
    broken build rolled back with every state folder as it was.
-   **Record:** each outcome.
+   **Record:** each outcome. *Under QEMU:* the gate's step 7 with the
+   test image's variants, and `serv-console`; a real console's disks
+   remain.
 6. **A plan captured and deployed.** Capture the Dell's plan, then
    deploy it to a second host, or back to the Dell after a reinstall,
    and activate its partitions with QS/400 on their load sources.
    Expect only what was missing made. **Record:** the steps, and
-   anything that could not be put back the same.
+   anything that could not be put back the same. *Under QEMU:* the
+   gate's step 8, back to the same host on the partition's kept disk;
+   a second host remains.
 7. **A standalone QS/400 paired.** Pair a standalone QS/400 system,
    open its console in the terminal window, and use its control panel.
-   **Record:** its release, the functions listed.
+   **Record:** its release, the functions listed. *Under QEMU:*
+   `joint-standalone`, with its Status tab; real hardware remains.
+8. **A device released.** Not in V1R1M3: a device for partitions is
+   released at the host's Service Tools until QS/VS's hello says bit 29
+   (`docs/OPEN_QUESTIONS.md`, item 53).
 
 ## 6. Every page beside its prototype file
 
@@ -139,15 +159,38 @@ window open in a browser throughout. Expect the suite to pass and the
 Dell Connected at the end. **Record:** the suite's line (what each
 service held idle, at its peak and at the end).
 
-## 8. Before the tag
+## 8. Before a release is published
 
 1. `docs/DESIGN_REVIEW.md`: each item answered A or B, or left for a
-   later release.
+   later release; each has a recommendation to take or leave.
 2. The fuzz targets' four-hour runs and the 24-hour soak recorded with
    no open finding (`docs/PHASE8.md`).
-3. Tag `v1.0.0` at the commit built in step 1.5, and publish the
-   release's directory as the `qsmc` stream.
+3. The tag, and the release's directory published as the `qsmc`
+   stream, are Cody's (`docs/RELEASING.md`).
 
 | Step | Date | Machine | Build | Result |
 |---|---|---|---|---|
 | 1.1 | | | | |
+| 1.2 | | | | |
+| 1.3 | | | | |
+| 1.4 | | | | |
+| 1.5 | | | | |
+| 2.1 | | | | |
+| 2.2 | | | | |
+| 3.1 | | | | |
+| 3.2 | | | | |
+| 3.3 | | | | |
+| 3.4 | | | | |
+| 3.5 | | | | |
+| 4.1 | | | | |
+| 4.2 | | | | |
+| 5.1 | | | | |
+| 5.2 | | | | |
+| 5.3 | | | | |
+| 5.4 | | | | |
+| 5.5 | | | | |
+| 5.6 | | | | |
+| 5.7 | | | | |
+| 6 | | | | |
+| 7 | | | | |
+| 8 | | | | |
