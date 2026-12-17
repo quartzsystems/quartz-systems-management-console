@@ -30,7 +30,7 @@ pub static PRODUCT: Product<Env, Outcome> = Product {
     ],
     others: "",
     home: || Box::new(crate::menu::MainMenu),
-    machine: "host",
+    machine: "console",
 };
 
 /// The panel option 2 opens.

@@ -177,10 +177,10 @@ impl Panel<Env, Outcome> for Choice {
 
 /// What ends with the console, on `base/panels`' power confirmation.
 pub const POWER_WORDS: PowerWords = PowerWords {
-    restart: "The host will shut down in order and restart.",
-    power_off: "The host will shut down in order and power off.",
-    restarting: "The host is restarting.",
-    powering_off: "The host is powering off.",
+    restart: "The console will shut down in order and restart.",
+    power_off: "The console will shut down in order and power off.",
+    restarting: "The console is restarting.",
+    powering_off: "The console is powering off.",
     ends: &[
         "Its services are stopped and its disks left clean. The hosts and",
         "partitions it manages run on; they cannot be managed until the",
