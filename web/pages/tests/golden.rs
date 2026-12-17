@@ -312,11 +312,12 @@ fn shared_help() {
                 "<a href=\"help.html\" >Contents</a>",
             ),
             ("<a href=\"#\">Index</a>", "<a href=\"help.html\">Index</a>"),
-            // The product serves script: Close window goes back, or
-            // closes a window of its own (`qsweb`).
+            // The product serves script: the navigation script makes
+            // Close window go back, or close a window of its own
+            // (`qsweb`, no inline handler).
             (
                 "<a href=\"#\">Close window</a>",
-                "<a href=\"#\" onclick=\"if (history.length > 1) { history.back(); } else { window.close(); } return false;\">Close window</a>",
+                "<a href=\"#\" data-qsclose=\"1\">Close window</a>",
             ),
         ],
     );

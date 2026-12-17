@@ -16,7 +16,7 @@ fn main() {
     // Confined before it starts a thread (docs/SECURITY.md).
     sandbox::confine_or_end(sandbox::Service::Netd);
     // It returns only when it could not start.
-    let Err(e) = netd::serve::run(&APPLIANCE, Vec::new);
+    let Err(e) = netd::serve::run(&APPLIANCE, Vec::new, || Ok(()));
     eprintln!("the network service did not start: {e}");
     std::process::exit(1);
 }

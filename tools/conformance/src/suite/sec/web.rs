@@ -188,6 +188,7 @@ fn headers(path: &str, a: &Answer) -> Result<(), String> {
     want("x-content-type-options", "nosniff")?;
     want("referrer-policy", "no-referrer")?;
     want("cache-control", "no-store")?;
+    want("strict-transport-security", webd::serve::HSTS)?;
     let csp = a.header("content-security-policy").unwrap_or("");
     if window(path) {
         // With its script, or without it where the window has no
@@ -195,7 +196,7 @@ fn headers(path: &str, a: &Answer) -> Result<(), String> {
         if csp != webpages::terminal::CSP && csp != webpages::terminal::CSP_NO_SCRIPT {
             return Err(format!("{path}: the terminal window's policy is {csp:?}"));
         }
-    } else if csp != webd::serve::CSP {
+    } else if csp != qsweb::http::headers::CSP {
         return Err(format!("{path}: its policy is {csp:?}"));
     }
     if !window(path) && crate::web::scripted(&a.text()) {

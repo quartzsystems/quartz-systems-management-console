@@ -79,15 +79,18 @@ The web certificate is not the console's QSI identity
 | A connection silent | 30 s, then closed (`web-hostile`: closed at 30 s) |
 | Connections at once | 64, of them 16 from one address; one more is closed at once |
 
-Every answer on 443 carries `Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-hashes' 'sha256-bPxKeIO3vE75rWhFps/iWImI78V11QxJ/ssbAigs2Vw='; connect-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`
-but the terminal window, whose policy allows its script, its socket
-and its style attributes (`docs/TERMINAL.md`). The hash is the help
-window's Close window handler (`webd::serve::CLOSE_HANDLER`), the one
-inline script admitted; a test holds it to `qsweb`'s. `X-Frame-Options: DENY`,
+Every answer carries `qsweb`'s security headers
+(`qsweb::http::headers`, QS/400's `docs/WEB_STYLE.md`): `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`
+but on the terminal window, whose policy allows its script, its socket
+and its style attributes (`docs/TERMINAL.md`); `X-Frame-Options: DENY`,
 `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and
-`Cache-Control: no-store` unless it says otherwise. There is no
-`Strict-Transport-Security`: with a self-signed certificate it would
-leave a browser no way past its warning. `Server` is `QSMC/V1R0M0`.
+`Cache-Control: no-store` unless it says otherwise. No page has inline
+script: the help window's Close window is the navigation script's
+(`data-qsclose`). The console's own policy and headers went for these
+in V1R1M3. `Strict-Transport-Security` is `max-age=0`
+(`webd::serve::HSTS`), set before `qsweb` would add its year: with a
+self-signed certificate a kept policy would leave a browser no way past
+its warning. `Server` is `QSMC/V1R0M0`.
 
 Port 80 answers every request with `301` to the same path and query on
 `https://` and the host the request named (or the address it came
@@ -138,7 +141,7 @@ Golden corrections, each the only difference allowed:
 | `shared/error.html`, `notauth.html`, `confirm.html`, `components.html` | the frame is QS/MC's, as on its other pages: the wordmark and title suffix `Quartz Systems/Management Console`, the header (`Console: QSHQMC1`, `User: qsadmin`) and the footer; the breadcrumb's root is `QS/MC` | the prototype's shared pages carry QS/400's frame (`docs/OPEN_QUESTIONS.md`, item 20) |
 | `shared/error.html` | no `Job log` button; `Technical details` for `Technical description` | QS/MC has no job log; `qsweb`'s heading |
 | `shared/notauth.html` | the closing paragraph is QS/MC's (`Brand::notauth_note`) | the prototype's names QS/400's security officer |
-| `shared/help.html` | the window's wordmark, title and footer are QS/MC's; Contents and Index lead to the help pages; Close window goes back by script | as above; `qsweb` closes by script for a product that serves script (item 22) |
+| `shared/help.html` | the window's wordmark, title and footer are QS/MC's; Contents and Index lead to the help pages; Close window goes back by script | as above; `qsweb` closes by script for a product that serves script (item 22), by the navigation script's `data-qsclose` since V1R1M3, where it was an inline handler |
 | `shared/components.html` | the job actions (`../nav/active-jobs.html` and the two beside it) lead to the page itself | QS/MC has no job pages; the page is served under `/dev/components` in a test image only, with its error page example at `/dev/error` |
 | `qsmc/connectivity.html` | Reset connection and Change password lead to the add form (`add-system.html`) | both pair the system again with a new password; QSI has no service password to change |
 | `qsmc/add-system.html` | Verify TLS certificate: grey text, the system's own certificate pinned when paired, not a box for a certificate authority | QSI trusts a system by the certificate pinned at pairing (`docs/MGMT.md`) |

@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "abrec"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "crc",
  "diskimg",
@@ -133,7 +133,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 [[package]]
 name = "appliance"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 
 [[package]]
 name = "arbitrary"
@@ -298,7 +298,7 @@ dependencies = [
 [[package]]
 name = "blockdev"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "rustix",
  "thiserror 2.0.21",
@@ -365,7 +365,7 @@ dependencies = [
 [[package]]
 name = "ccsid"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -373,7 +373,7 @@ dependencies = [
 [[package]]
 name = "certs"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "aes 0.9.4",
  "argon2",
@@ -393,6 +393,7 @@ dependencies = [
  "sha2 0.11.1",
  "signature",
  "spki",
+ "subtle",
  "thiserror 2.0.21",
  "x509-cert",
  "x509kit",
@@ -429,14 +430,14 @@ dependencies = [
 [[package]]
 name = "cl"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "cmd",
  "compdiag",
  "qdecimal",
  "qir",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "sys-cpps",
  "thiserror 2.0.21",
 ]
@@ -495,7 +496,7 @@ dependencies = [
 [[package]]
 name = "cmd"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "compdiag",
@@ -517,7 +518,7 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 [[package]]
 name = "codegen"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "cranelift-codegen",
  "cranelift-frontend",
@@ -537,12 +538,12 @@ checksum = "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
 [[package]]
 name = "compdiag"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 
 [[package]]
 name = "confine"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "libc",
 ]
@@ -735,6 +736,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
 dependencies = [
  "hybrid-array",
+ "rand_core 0.10.1",
 ]
 
 [[package]]
@@ -757,30 +759,16 @@ dependencies = [
 
 [[package]]
 name = "curve25519-dalek"
-version = "4.1.3"
+version = "5.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be"
-dependencies = [
- "cfg-if",
- "cpufeatures 0.2.17",
- "curve25519-dalek-derive",
- "fiat-crypto 0.2.9",
- "rand_core 0.6.4",
- "rustc_version",
- "subtle",
-]
-
-[[package]]
-name = "curve25519-dalek"
-version = "5.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5eed333089e2e1c1ac8c6c0398e5e2497b4c9926ca6d0365ed1e099afa5bc23"
+checksum = "94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
  "curve25519-dalek-derive",
  "digest 0.11.3",
- "fiat-crypto 0.3.0",
+ "fiat-crypto",
+ "rand_core 0.10.1",
  "rustc_version",
  "subtle",
  "zeroize",
@@ -800,7 +788,7 @@ dependencies = [
 [[package]]
 name = "db"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "dds",
@@ -825,7 +813,7 @@ dependencies = [
 [[package]]
 name = "ddm"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "des",
@@ -838,7 +826,7 @@ dependencies = [
 [[package]]
 name = "dds"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "compdiag",
@@ -882,7 +870,7 @@ dependencies = [
 [[package]]
 name = "dhcp"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "socket2",
  "thiserror 2.0.21",
@@ -914,7 +902,7 @@ dependencies = [
 [[package]]
 name = "dirsrv"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "certs",
  "getrandom 0.4.3",
@@ -933,7 +921,7 @@ dependencies = [
 [[package]]
 name = "diskimg"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "blockdev",
  "fatfs",
@@ -958,7 +946,7 @@ version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ebaa1a2bf1290ab3bfe5a7b771d050ebffab2711c19a81691c683a5144a25de"
 dependencies = [
- "curve25519-dalek 5.0.0",
+ "curve25519-dalek",
  "ed25519",
  "sha2 0.11.1",
  "subtle",
@@ -1001,7 +989,7 @@ dependencies = [
 [[package]]
 name = "fdpass"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "rustix",
 ]
@@ -1030,16 +1018,10 @@ dependencies = [
 [[package]]
 name = "fhandle"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "libc",
 ]
-
-[[package]]
-name = "fiat-crypto"
-version = "0.2.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d"
 
 [[package]]
 name = "fiat-crypto"
@@ -1074,13 +1056,13 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 [[package]]
 name = "ftp"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "certs",
  "ifs",
  "regfac",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "savfmt",
  "sec",
  "servers",
@@ -1116,7 +1098,7 @@ dependencies = [
 [[package]]
 name = "fuzz"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "anyhow",
  "blockdev",
@@ -1129,13 +1111,17 @@ dependencies = [
  "ftp",
  "hex",
  "hostsvr",
+ "ifs",
  "instmedia",
  "ipc",
  "jrn",
  "ldap",
  "mail",
+ "netdiag",
  "netserver",
+ "nettools",
  "nfs",
+ "ntlm",
  "optical",
  "ptf",
  "qap-proto",
@@ -1148,6 +1134,7 @@ dependencies = [
  "savfmt",
  "servers",
  "sha2 0.11.1",
+ "snmp",
  "sql",
  "sshd",
  "store",
@@ -1274,11 +1261,11 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "hkdf"
-version = "0.12.4"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7"
+checksum = "4aaa26c720c68b866f2c96ef5c1264b3e6f473fe5d4ce61cd44bbe913e553018"
 dependencies = [
- "hmac 0.12.1",
+ "hmac 0.13.0",
 ]
 
 [[package]]
@@ -1302,7 +1289,7 @@ dependencies = [
 [[package]]
 name = "hostsvr"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "pwdsub",
@@ -1312,7 +1299,7 @@ dependencies = [
 [[package]]
 name = "httpc"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "rustls",
  "rustls-graviola",
@@ -1332,7 +1319,7 @@ dependencies = [
 [[package]]
 name = "ifs"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "fhandle",
@@ -1348,7 +1335,7 @@ dependencies = [
 [[package]]
 name = "ifscmd"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "ifs",
@@ -1359,14 +1346,14 @@ dependencies = [
 [[package]]
 name = "ile"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "codegen",
  "compdiag",
  "qir",
  "qsname",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "sha2 0.11.1",
  "store",
  "thiserror 2.0.21",
@@ -1405,7 +1392,7 @@ dependencies = [
 [[package]]
 name = "instmedia"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ed25519-dalek",
  "hex",
@@ -1413,7 +1400,7 @@ dependencies = [
  "lpstore",
  "optical",
  "qsname",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "saverst",
  "savfmt",
  "sha2 0.11.1",
@@ -1425,7 +1412,7 @@ dependencies = [
 [[package]]
 name = "ipc"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -1445,7 +1432,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 [[package]]
 name = "jrn"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "qsname",
@@ -1468,7 +1455,7 @@ dependencies = [
 [[package]]
 name = "ldap"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "thiserror 2.0.21",
  "tls",
@@ -1490,7 +1477,7 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 [[package]]
 name = "licpart"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "abrec",
  "diskimg",
@@ -1501,11 +1488,11 @@ dependencies = [
 [[package]]
 name = "licpgm"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "ed25519-dalek",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "serde",
  "sha2 0.11.1",
  "thiserror 2.0.21",
@@ -1521,7 +1508,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 [[package]]
 name = "loadsource"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "abrec",
  "appliance",
@@ -1553,7 +1540,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 [[package]]
 name = "logd"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "appliance",
  "ipc",
@@ -1566,11 +1553,11 @@ dependencies = [
 [[package]]
 name = "lpstore"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "licpgm",
  "qsname",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "saverst",
  "savfmt",
  "store",
@@ -1587,7 +1574,7 @@ checksum = "ecbdfe44b1bd960b68170b417450a628c43f7cf56bb3c5317e61cb230ee7f226"
 [[package]]
 name = "mail"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "base64ct",
  "thiserror 2.0.21",
@@ -1603,6 +1590,16 @@ checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
 dependencies = [
  "cfg-if",
  "digest 0.10.7",
+]
+
+[[package]]
+name = "md-5"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
+dependencies = [
+ "cfg-if",
+ "digest 0.11.3",
 ]
 
 [[package]]
@@ -1660,7 +1657,7 @@ dependencies = [
 [[package]]
 name = "mi"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "codegen",
@@ -1695,7 +1692,7 @@ dependencies = [
 [[package]]
 name = "msg"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "ipc",
 ]
@@ -1703,7 +1700,7 @@ dependencies = [
 [[package]]
 name = "msgf"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "ipc",
@@ -1718,7 +1715,7 @@ dependencies = [
 [[package]]
 name = "netd"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "appliance",
  "dhcp",
@@ -1732,9 +1729,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "netdiag"
+version = "0.1.0"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
+dependencies = [
+ "nettools",
+ "tls",
+ "x509kit",
+]
+
+[[package]]
 name = "netlink"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "rustix",
  "thiserror 2.0.21",
@@ -1743,7 +1750,7 @@ dependencies = [
 [[package]]
 name = "netserver"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "async-trait",
  "bytes",
@@ -1758,7 +1765,7 @@ dependencies = [
 [[package]]
 name = "netsvrcfg"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "thiserror 2.0.21",
@@ -1768,17 +1775,23 @@ dependencies = [
 [[package]]
 name = "nettools"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
+ "hmac 0.13.0",
  "libc",
+ "md-5 0.11.0",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
+ "sha1",
+ "sha2 0.11.1",
+ "subtle",
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "nfs"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "ifs",
@@ -1792,12 +1805,15 @@ dependencies = [
 [[package]]
 name = "ntlm"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
+dependencies = [
+ "subtle",
+]
 
 [[package]]
 name = "ntp"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "thiserror 2.0.21",
  "tracing",
@@ -1824,7 +1840,7 @@ checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 [[package]]
 name = "optical"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -1886,9 +1902,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.18"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "plan"
@@ -1925,12 +1941,12 @@ dependencies = [
 [[package]]
 name = "processor"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 
 [[package]]
 name = "protect"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "blockdev",
  "crc",
@@ -1941,13 +1957,13 @@ dependencies = [
 [[package]]
 name = "ptf"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "ed25519-dalek",
  "licpart",
  "qsname",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "saverst",
  "savfmt",
  "serde",
@@ -1961,7 +1977,7 @@ dependencies = [
 [[package]]
 name = "pwdsub"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "des",
@@ -1973,7 +1989,7 @@ dependencies = [
 [[package]]
 name = "qap-proto"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "compdiag",
  "ipc",
@@ -1983,18 +1999,20 @@ dependencies = [
 [[package]]
 name = "qapd"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "dirsrv",
  "ifs",
  "ifscmd",
  "ipc",
+ "netdiag",
  "netsvrcfg",
  "nfs",
  "qap-proto",
  "qdecimal",
  "sec",
+ "snmp",
  "spool",
  "tracing",
 ]
@@ -2002,7 +2020,7 @@ dependencies = [
 [[package]]
 name = "qdecimal"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2010,7 +2028,7 @@ dependencies = [
 [[package]]
 name = "qir"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "anyhow",
  "ccsid",
@@ -2040,9 +2058,9 @@ dependencies = [
 [[package]]
 name = "qsh"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "thiserror 2.0.21",
  "tracing",
 ]
@@ -2050,7 +2068,7 @@ dependencies = [
 [[package]]
 name = "qsi"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ipc",
  "qsipart",
@@ -2060,7 +2078,7 @@ dependencies = [
 [[package]]
 name = "qsipart"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ipc",
  "thiserror 2.0.21",
@@ -2069,7 +2087,7 @@ dependencies = [
 [[package]]
 name = "qsisess"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ipc",
  "qsi",
@@ -2080,7 +2098,7 @@ dependencies = [
 [[package]]
 name = "qsisvr"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ipc",
  "qsi",
@@ -2093,10 +2111,10 @@ dependencies = [
 [[package]]
 name = "qsitrust"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "graviola",
- "rand_core 0.6.4",
+ "rand_core 0.10.1",
  "rustls",
  "rustls-graviola",
  "spake2",
@@ -2140,7 +2158,7 @@ dependencies = [
 [[package]]
 name = "qsname"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "thiserror 2.0.21",
@@ -2149,7 +2167,7 @@ dependencies = [
 [[package]]
 name = "qsweb"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "askama",
  "graviola",
@@ -2274,7 +2292,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 [[package]]
 name = "regfac"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "ipc",
@@ -2301,7 +2319,7 @@ dependencies = [
 [[package]]
 name = "release"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "thiserror 2.0.21",
  "vrm",
@@ -2324,7 +2342,7 @@ dependencies = [
 [[package]]
 name = "rpgfront"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "compdiag",
  "rpgspecs",
@@ -2333,7 +2351,7 @@ dependencies = [
 [[package]]
 name = "rpgspecs"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "serde",
  "toml",
@@ -2433,14 +2451,14 @@ dependencies = [
 [[package]]
 name = "saverst"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "db",
  "ed25519-dalek",
  "jrn",
  "qsname",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "savfmt",
  "sha2 0.11.1",
  "store",
@@ -2451,7 +2469,7 @@ dependencies = [
 [[package]]
 name = "savfmt"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "crc",
@@ -2491,10 +2509,11 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "sec"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "argon2",
  "ccsid",
+ "getrandom 0.4.3",
  "ipc",
  "jrn",
  "ntlm",
@@ -2502,6 +2521,7 @@ dependencies = [
  "qsname",
  "serde",
  "store",
+ "subtle",
  "sysval",
  "thiserror 2.0.21",
  "toml",
@@ -2511,7 +2531,7 @@ dependencies = [
 [[package]]
 name = "seed"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "appliance",
  "rustix",
@@ -2528,9 +2548,9 @@ checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -2538,18 +2558,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2558,9 +2578,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -2581,11 +2601,11 @@ dependencies = [
 [[package]]
 name = "servers"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "certs",
  "qsweb",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "tcpcfg",
  "thiserror 2.0.21",
  "tls",
@@ -2670,8 +2690,8 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "smb-server"
-version = "0.10.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+version = "0.12.2"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm",
@@ -2683,7 +2703,7 @@ dependencies = [
  "getrandom 0.4.3",
  "hmac 0.12.1",
  "libc",
- "md-5",
+ "md-5 0.10.6",
  "md4",
  "rc4",
  "sha2 0.10.9",
@@ -2692,6 +2712,24 @@ dependencies = [
  "tokio",
  "tracing",
  "uuid",
+]
+
+[[package]]
+name = "snmp"
+version = "0.1.0"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
+dependencies = [
+ "aes 0.9.4",
+ "ccsid",
+ "des",
+ "hmac 0.13.0",
+ "md-5 0.11.0",
+ "netlink",
+ "sha1",
+ "sha2 0.11.1",
+ "subtle",
+ "thiserror 2.0.21",
+ "tracing",
 ]
 
 [[package]]
@@ -2707,7 +2745,7 @@ dependencies = [
 [[package]]
 name = "sockets"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "ifs",
@@ -2720,14 +2758,14 @@ dependencies = [
 
 [[package]]
 name = "spake2"
-version = "0.4.0"
+version = "0.5.0-pre.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c5482afe85a0b6ce956c945401598dbc527593c77ba51d0a87a586938b1b893a"
+checksum = "7d5601a88f45d069ad786f75c4fb13e7f127b0aadda913fb2cd65948d3c9a561"
 dependencies = [
- "curve25519-dalek 4.1.3",
+ "curve25519-dalek",
  "hkdf",
- "rand_core 0.6.4",
- "sha2 0.10.9",
+ "rand_core 0.10.1",
+ "sha2 0.11.1",
 ]
 
 [[package]]
@@ -2743,7 +2781,7 @@ dependencies = [
 [[package]]
 name = "spool"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "dds",
@@ -2753,7 +2791,7 @@ dependencies = [
 [[package]]
 name = "sql"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "compdiag",
@@ -2780,13 +2818,13 @@ dependencies = [
 [[package]]
 name = "sshd"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "base64ct",
  "graviola",
  "ifs",
  "qsh",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "sockets",
  "thiserror 2.0.21",
  "tracing",
@@ -2801,7 +2839,7 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 [[package]]
 name = "state"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "appliance",
  "serde",
@@ -2812,14 +2850,14 @@ dependencies = [
 [[package]]
 name = "store"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "blockdev",
  "ccsid",
  "crc",
  "protect",
  "qsname",
- "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7)",
+ "release 0.1.0 (git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b)",
  "thiserror 2.0.21",
  "tracing",
 ]
@@ -2827,7 +2865,7 @@ dependencies = [
 [[package]]
 name = "stream"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "ed25519-dalek",
  "hex",
@@ -2851,7 +2889,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 [[package]]
 name = "supervise"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "ipc",
  "libc",
@@ -2862,7 +2900,7 @@ dependencies = [
 [[package]]
 name = "svcusers"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "argon2",
  "thiserror 2.0.21",
@@ -2893,7 +2931,7 @@ dependencies = [
 [[package]]
 name = "sys-cpps"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "cmd",
  "qsname",
@@ -2906,7 +2944,7 @@ dependencies = [
 [[package]]
 name = "sysval"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "licpart",
@@ -2918,7 +2956,7 @@ dependencies = [
 [[package]]
 name = "tape"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "crc",
@@ -2935,7 +2973,7 @@ checksum = "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da"
 [[package]]
 name = "tcpcfg"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "dhcp",
@@ -2947,7 +2985,7 @@ dependencies = [
 [[package]]
 name = "termlook"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "qsipart",
 ]
@@ -2995,7 +3033,7 @@ dependencies = [
 [[package]]
 name = "tls"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "certs",
  "pem-rfc7468",
@@ -3033,7 +3071,7 @@ dependencies = [
 [[package]]
 name = "tn5250"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "pwdsub",
@@ -3169,7 +3207,7 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 [[package]]
 name = "update"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "appliance",
  "diskimg",
@@ -3190,7 +3228,7 @@ dependencies = [
 [[package]]
 name = "updcat"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ed25519-dalek",
  "serde",
@@ -3201,7 +3239,7 @@ dependencies = [
 [[package]]
 name = "users"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=c65646262a73d7e9c07003c5ec65b4233feec1fc#c65646262a73d7e9c07003c5ec65b4233feec1fc"
+source = "git+https://github.com/quartzsystems/quartz-systems-virtual-server?rev=cdc7db32d12c59a619dc478221567fa037e36f99#cdc7db32d12c59a619dc478221567fa037e36f99"
 dependencies = [
  "svcusers",
 ]
@@ -3232,7 +3270,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "vrm"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -3441,7 +3479,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "wm"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "ccsid",
  "ipc",
@@ -3469,7 +3507,7 @@ dependencies = [
 [[package]]
 name = "x509kit"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "aes 0.9.4",
  "cbc",
@@ -3485,6 +3523,7 @@ dependencies = [
  "sha2 0.11.1",
  "signature",
  "spki",
+ "subtle",
  "thiserror 2.0.21",
  "x509-cert",
  "zeroize",
@@ -3493,7 +3532,7 @@ dependencies = [
 [[package]]
 name = "xdrgen"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -3501,7 +3540,7 @@ dependencies = [
 [[package]]
 name = "xfsfmt"
 version = "0.1.0"
-source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=de8e467f066f30acd38b00a753dac97374e767f7#de8e467f066f30acd38b00a753dac97374e767f7"
+source = "git+https://github.com/quartzsystems/quartz-systems-400?rev=523c7f6e41e89f1f4adaa231c8cc696301e17e9b#523c7f6e41e89f1f4adaa231c8cc696301e17e9b"
 dependencies = [
  "crc",
  "thiserror 2.0.21",

@@ -62,55 +62,55 @@ publish = false
 # pins, so the tree holds one copy of every shared crate. Moving either
 # is its own commit, and they move together. Never path dependencies,
 # never copies.
-appliance = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-supervise = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-loadsource = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-state = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-logd = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-netd = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-seed = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-identity = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-stgd = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-processor = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-users = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-panels = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-install = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-inventory = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-fdpass = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-buildaid = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-update = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-problem = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-servicedump = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-stream = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-msg = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-confine = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
+appliance = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+supervise = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+loadsource = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+state = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+logd = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+netd = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+seed = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+identity = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+stgd = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+processor = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+users = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+panels = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+install = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+inventory = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+fdpass = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+buildaid = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+update = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+problem = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+servicedump = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+stream = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+msg = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+confine = { git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
 # base/qemu, the harness's QEMU driver, named as QS/VS's harness names it.
-driver = { package = "qemu", git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "c65646262a73d7e9c07003c5ec65b4233feec1fc" }
-buildkit = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-vrm = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-diskimg = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-abrec = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-ipc = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-ntp = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-netlink = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-console = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7", default-features = false }
-scrkit = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-svcusers = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-qsweb = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-x509kit = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-qsi = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-qsisess = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-qsitrust = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-qsipart = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-termlook = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-srcdata = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-httpc = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
-updcat = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
+driver = { package = "qemu", git = "https://github.com/quartzsystems/quartz-systems-virtual-server", rev = "cdc7db32d12c59a619dc478221567fa037e36f99" }
+buildkit = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+vrm = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+diskimg = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+abrec = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+ipc = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+ntp = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+netlink = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+console = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b", default-features = false }
+scrkit = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+svcusers = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+qsweb = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+x509kit = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+qsi = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+qsisess = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+qsitrust = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+qsipart = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+termlook = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+srcdata = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+httpc = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
+updcat = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
 # The shipped root authorities, which the download service checks an
 # https:// update server by.
-certs = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
+certs = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
 # Secure Boot signing of a release's UKIs, under base/buildaid.
-pesign = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "de8e467f066f30acd38b00a753dac97374e767f7" }
+pesign = { git = "https://github.com/quartzsystems/quartz-systems-400", rev = "523c7f6e41e89f1f4adaa231c8cc696301e17e9b" }
 
 anyhow = "1.0.104"
 ed25519-dalek = "3.0.0"

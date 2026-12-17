@@ -198,6 +198,11 @@ pub fn answer(s: &mut System, req: &AnyRequest, user: &str) -> Answer {
                 )));
                 Answer::Reply(AnyReply::Host(host::Reply::SetPowerOn(Empty)))
             }
+            // Device release (bit 29): not in the simulator's hello, as
+            // QS/VS V1R0M1 leaves it out.
+            host::Request::Releasable(_)
+            | host::Request::Release(_)
+            | host::Request::TakeBack(_) => Answer::Unknown,
         },
         AnyRequest::Partitions(p) if host => match p {
             partitions::Request::List(_) => {

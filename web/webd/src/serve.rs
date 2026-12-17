@@ -3,8 +3,8 @@
 // root directory of this project.
 
 //! What answers a request. On 443 ([`Site`]): the stylesheet with its
-//! validators, the pages ([`Pages`]), every answer with the headers a
-//! page without script can have. On 80 ([`Redirect`]): nothing but a
+//! validators, the pages ([`Pages`]); `qsweb` gives every answer its
+//! security headers, and the console adds [`HSTS`]. On 80 ([`Redirect`]): nothing but a
 //! redirect to the same path on 443.
 
 use std::fmt::Write as _;
@@ -14,16 +14,10 @@ use qsweb::http::{Handler, Peer, Request, Response};
 
 use crate::product::{BRAND, CSS_PATH, NAV_PATH, PREFIX};
 
-/// The content security policy: the page itself, its stylesheet and
-/// the navigation script, nothing else; of inline script only the help
-/// window's Close window ([`CLOSE_HANDLER`], by its hash); forms post
-/// to the console only; no framing.
-pub const CSP: &str = "default-src 'none'; script-src 'self' 'unsafe-hashes' 'sha256-bPxKeIO3vE75rWhFps/iWImI78V11QxJ/ssbAigs2Vw='; connect-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
-
-/// The help window's Close window handler (`qsweb::frame::help`), the
-/// one inline script [`CSP`] admits.
-pub const CLOSE_HANDLER: &str =
-    "if (history.length > 1) { history.back(); } else { window.close(); } return false;";
+/// HSTS as the console sends it: none kept. With a self-signed
+/// certificate a recorded policy would leave a browser no way past its
+/// warning, so the console answers before `qsweb` adds its own.
+pub const HSTS: &str = "max-age=0";
 
 /// QS/MC's rules after `qsweb`'s stylesheet: a visited link keeps the
 /// link's blue; a list of checkboxes that drops down.
@@ -59,24 +53,11 @@ fn etag(bytes: &[u8]) -> String {
     tag
 }
 
-/// `r` with the security headers every answer on 443 carries. A page
-/// that set its own policy keeps it: the terminal window alone does,
-/// for its script.
+/// `r` with the console's [`HSTS`]; `qsweb` adds the other headers
+/// it lacks. A page that set its own policy keeps it: the terminal
+/// window alone does, for its script.
 pub fn secured(r: Response) -> Response {
-    let r = if r.header("Content-Security-Policy").is_some() {
-        r
-    } else {
-        r.with("Content-Security-Policy", CSP)
-    };
-    let r = r
-        .with("X-Frame-Options", "DENY")
-        .with("X-Content-Type-Options", "nosniff")
-        .with("Referrer-Policy", "no-referrer");
-    if r.header("Cache-Control").is_some() {
-        r
-    } else {
-        r.with("Cache-Control", "no-store")
-    }
+    r.with("Strict-Transport-Security", HSTS)
 }
 
 /// The connections whose request was refused for its framing: `qsweb`
@@ -424,38 +405,6 @@ mod tests {
         assert_eq!(stylesheet(&again).status, 304);
     }
 
-    /// Standard base64, padded.
-    fn b64(b: &[u8]) -> String {
-        const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        let mut s = String::new();
-        for c in b.chunks(3) {
-            let n = (u32::from(c[0]) << 16)
-                | (u32::from(*c.get(1).unwrap_or(&0)) << 8)
-                | u32::from(*c.get(2).unwrap_or(&0));
-            for i in 0..4 {
-                if i <= c.len() {
-                    s.push(char::from(A[(n >> (18 - 6 * i) & 63) as usize]));
-                } else {
-                    s.push('=');
-                }
-            }
-        }
-        s
-    }
-
-    #[test]
-    fn the_policy_admits_the_help_window_s_close_and_nothing_inline_else() {
-        let page = qsweb::frame::help(&crate::product::PRODUCT, "Topic", "<p>x</p>");
-        assert!(
-            page.contains(&format!("onclick=\"{CLOSE_HANDLER}\"")),
-            "{page}"
-        );
-        let sum = x509kit::crypto::sha256(CLOSE_HANDLER.as_bytes());
-        let hash = b64(&sum);
-        assert!(CSP.contains(&format!("'sha256-{hash}'")), "{hash}");
-        assert!(!CSP.contains("unsafe-inline"));
-    }
-
     #[test]
     fn the_script_is_qsweb_s_with_validators() {
         let r = nav_script(&request(NAV_PATH, None));
@@ -479,8 +428,15 @@ mod tests {
         };
         let r = site.handle(&request("/qsmc/nothing", None), &peer);
         assert_eq!(r.status, 404);
-        assert_eq!(r.header("Content-Security-Policy"), Some(CSP));
+        assert_eq!(r.header("Strict-Transport-Security"), Some(HSTS));
+        let mut r = r;
+        qsweb::http::headers::apply(&mut r, true);
+        assert_eq!(
+            r.header("Content-Security-Policy"),
+            Some(qsweb::http::headers::CSP)
+        );
         assert_eq!(r.header("X-Frame-Options"), Some("DENY"));
         assert_eq!(r.header("Cache-Control"), Some("no-store"));
+        assert_eq!(r.header("Strict-Transport-Security"), Some(HSTS));
     }
 }

@@ -172,7 +172,7 @@ pub fn pages(run: &crate::suite::base::Run<'_>) -> Result<String, String> {
         } else if !window(&path)
             && a.header("content-type")
                 .is_some_and(|t| t.starts_with("text/html"))
-            && a.header("content-security-policy") != Some(webd::serve::CSP)
+            && a.header("content-security-policy") != Some(qsweb::http::headers::CSP)
         {
             return Err(format!("{path}'s policy is not the console's"));
         }

@@ -409,17 +409,12 @@ pub fn opened(path: &str, status: u16) -> Result<bool, String> {
 
 /// Whether `page` carries script of its own: a `script` element other
 /// than the navigation script every framed page loads, a `javascript:`
-/// link, or an inline handler other than the help window's Close
-/// window (`webd::serve::CLOSE_HANDLER`, the one the policy admits).
+/// link, or an inline handler.
 pub fn scripted(page: &str) -> bool {
     let nav = format!(
         "<script type=\"text/javascript\" src=\"{}\" defer=\"defer\"></script>",
         webd::product::NAV_PATH
     );
-    let close = format!("onclick=\"{}\"", webd::serve::CLOSE_HANDLER);
-    let rest = page
-        .replace(&nav, "")
-        .replace(&close, "")
-        .to_ascii_lowercase();
+    let rest = page.replace(&nav, "").to_ascii_lowercase();
     rest.contains("<script") || rest.contains("javascript:") || rest.contains(" onclick=")
 }

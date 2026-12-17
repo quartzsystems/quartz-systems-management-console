@@ -42,6 +42,7 @@ fn main() {
         history: appliance.log_dir().join(logd::files::HISTORY),
         data: PathBuf::from(release::DATA_DIR),
         share: keep,
+        reach: || Ok(()),
     };
     // Confined before it starts a thread (docs/SECURITY.md).
     sandbox::confine_or_end(sandbox::Service::Probd);

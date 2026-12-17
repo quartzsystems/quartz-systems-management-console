@@ -81,8 +81,8 @@ and is opened only from the console's own page: its `Origin` must be
 and audited (Phase 8, `sec-web`).
 `style-src-attr 'unsafe-inline'` is for the style attributes the window
 is drawn with, as the prototype draws it; no other page's policy
-changes (`webd::serve::secured` keeps a page's own policy and gives
-every other answer the server's). A window that is not connected
+changes (`qsweb` keeps a page's own policy and gives every other
+answer its own). A window that is not connected
 carries no script, and its policy is the same without `script-src` and
 `connect-src`.
 

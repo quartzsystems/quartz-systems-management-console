@@ -15,7 +15,7 @@ fn main() {
     // Confined before it opens anything (docs/SECURITY.md).
     sandbox::confine_or_end(sandbox::Service::Logd);
     // It returns only when it could not start.
-    let Err(e) = logd::serve::run(&APPLIANCE, logd::files::Limits::default());
+    let Err(e) = logd::serve::run(&APPLIANCE, logd::files::Limits::default(), || Ok(()));
     eprintln!("the log service did not start: {e}");
     std::process::exit(1);
 }
