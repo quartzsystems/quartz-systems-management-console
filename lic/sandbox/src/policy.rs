@@ -303,6 +303,8 @@ fn reach(service: Service) -> &'static [(&'static str, Access)] {
         // volume, which PID 1 mounts under `/run`.
         Service::Console => &[
             ("/data/state", Write),
+            // Option 8's dumps: deleted from Work with Dumps.
+            ("/data/dumps/console", Write),
             ("/data", Read),
             ("/proc", Read),
             ("/sys", Read),

@@ -70,7 +70,7 @@ Every service is confined in three layers (`lic/sandbox`):
 | `logd` | root | `SYSLOG`: the kernel's log, root's alone | `/dev/kmsg`, `/proc/sys/kernel/random/boot_id` | `/data/log`, `/run` (its socket) | `/run/logd.sock` | nothing | 96 calls |
 | `netd` | root | `NET_ADMIN`, `NET_RAW`, `NET_BIND_SERVICE` (DHCP), `SYS_TIME` (NTP sets the clock) | `/sys` | `/data/state` (`network.toml`), `/etc` (the resolver's file), `/proc/sys/net`, `/dev/rtc0`, `/run` (its socket) | `/run/netd.sock`, UDP 68 | DHCP, DNS, NTP; netlink | 99 calls |
 | `stgd` | root | `SYS_ADMIN` (ublk), `SYS_RAWIO`, `IPC_LOCK` and `SYS_RESOURCE` (io_uring's buffers), `DAC_OVERRIDE`, `FOWNER` | `/sys`, `/proc` | the load-source disks (`/dev`), `/sys/firmware/efi/efivars`, `/run` | `/run/qsmcstgd.sock` | PID 1 | 99 calls |
-| `qsmccons` | root | `SYS_TTY_CONFIG` (the display's console) | `/data` (the logs and dumps it shows), `/proc`, `/sys`; its displays, keyboards and the serial port (`/dev`) | `/data/state` (the service tools users), `/run` (its users' store; option 8's removable volume, which PID 1 mounts for it at `/run/qsmccons/volume`) | nothing | the services' sockets; PID 1's for the volume | 96 calls |
+| `qsmccons` | root | `SYS_TTY_CONFIG` (the display's console) | `/data` (the logs and dumps it shows), `/proc`, `/sys`; its displays, keyboards and the serial port (`/dev`) | `/data/state` (the service tools users), `/data/dumps/console` (deletes), `/run` (its users' store; option 8's removable volume, which PID 1 mounts for it at `/run/qsmccons/volume`) | nothing | the services' sockets; PID 1's for the volume | 96 calls |
 
 One keeps more than the rest, and why it is accepted:
 
