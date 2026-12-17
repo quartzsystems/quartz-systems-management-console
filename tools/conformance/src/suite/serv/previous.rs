@@ -216,8 +216,9 @@ pub fn previous(run: &Run<'_>) -> Result<String, String> {
     Ok(format!(
         "a console installed from {PREVIOUS}'s ISO with a user, two managed systems and plan \
          {plan}; {here} from the qsmc stream, its trial kept from confirming: back on slot A, \
-         {PREVIOUS}, its {folders} state files in /data/state, mgmt, web, fetch and plans as they \
-         were, put back by {PREVIOUS}'s own code from this release's copies; then {here} \
+         {PREVIOUS}, its {folders} files in /data/state, mgmt, web, fetch and plans as they were \
+         (state, mgmt, web and fetch put back by {PREVIOUS}'s own code from this release's \
+         copies); then {here} \
          confirmed, the users, systems and plan across, both systems Connected, the witness \
          signed on"
     ))
