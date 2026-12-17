@@ -162,7 +162,13 @@ pub fn secrets(run: &Run<'_>) -> Result<String, String> {
             skipped.push(path);
             continue;
         }
-        let text = String::from_utf8_lossy(&ch.cat(&path)?).to_string();
+        let bytes = match ch.cat(&path) {
+            Ok(b) => b,
+            // A writer's temporary file, renamed since the walk.
+            Err(_) if ch.sum(&path).is_err() => continue,
+            Err(e) => return Err(e),
+        };
+        let text = String::from_utf8_lossy(&bytes).to_string();
         read += 1;
         if let Some(s) = plain.iter().find(|s| text.contains(**s)) {
             return Err(format!("{path} holds the secret `{}...`", &s[..4]));
