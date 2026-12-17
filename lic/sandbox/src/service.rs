@@ -25,8 +25,8 @@ pub enum Service {
     Netd,
     /// The storage service.
     Stgd,
-    /// The local console: its calls alone, since Landlock would take
-    /// option 8's mount of a removable volume.
+    /// The local console; PID 1 mounts option 8's removable volume
+    /// for it.
     Console,
 }
 

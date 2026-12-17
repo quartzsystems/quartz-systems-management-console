@@ -12,7 +12,9 @@ use panels::ui::{self, FormLine};
 use panels::{Flow, Help, Named as _, Panel, PanelFlow, kit};
 use update::proto::{Attempt, Calls as _, Staged, Status, Verification};
 
-use super::{down, said, volume, when};
+use panels::volume::Volume;
+
+use super::{AskPid1, down, said, when};
 use crate::env::Env;
 use crate::menu::Outcome;
 
@@ -46,9 +48,9 @@ impl Panel<Env, Outcome> for FromVolume {
 
     fn enter(&mut self, fields: &[String], _env: &mut Env) -> Step {
         let device = fields.first().map_or("", |f| f.trim()).to_string();
-        match volume::mount(&device, false) {
+        match Volume::open(AskPid1::leaked(), &device, false) {
             Ok(m) => {
-                let files = volume::files(m.path(), "upd");
+                let files = m.files("upd");
                 if files.is_empty() {
                     return Flow::Error(format!("{device} holds no update image (.upd)."));
                 }
@@ -87,7 +89,7 @@ impl Panel<Env, Outcome> for FromVolume {
 /// The images on the volume.
 struct Choose {
     device: String,
-    mounted: volume::Mounted,
+    mounted: Volume<'static>,
     files: Vec<String>,
 }
 
@@ -112,11 +114,7 @@ impl Panel<Env, Outcome> for Choose {
         let Some(i) = fields.iter().position(|f| kit::number(Some(f)) == Some(1)) else {
             return Flow::Stay;
         };
-        let Some(path) = self
-            .files
-            .get(i)
-            .and_then(|f| volume::within(self.mounted.path(), f))
-        else {
+        let Some(path) = self.files.get(i).and_then(|f| self.mounted.file(f)) else {
             return Flow::Error("Option not valid.".into());
         };
         // The service reads the whole image now; the volume may go after.

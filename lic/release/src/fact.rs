@@ -57,3 +57,6 @@ pub const SERIAL_CONSOLE: &str = "console.serial";
 pub const SERIAL_SESSION: &str = "session";
 /// [`SERIAL_CONSOLE`] when the port is PID 1's again.
 pub const SERIAL_IDLE: &str = "idle";
+/// The local console's last request for a removable volume, as PID 1
+/// did it (`crate::volume`).
+pub const VOLUME: &str = "volume";

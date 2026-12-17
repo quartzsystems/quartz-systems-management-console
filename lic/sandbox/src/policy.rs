@@ -15,8 +15,8 @@ use confine::landlock::{Access, Rules};
 /// A service's whole policy.
 #[derive(Clone, Debug)]
 pub struct Policy {
-    /// Its paths and TCP ports; `None`: not under Landlock.
-    pub reach: Option<Rules>,
+    /// Its paths and TCP ports.
+    pub reach: Rules,
     /// Its system calls.
     pub calls: Vec<Rule>,
 }
@@ -223,7 +223,7 @@ const RESOLVER: [(&str, Access); 3] = [
     ("/etc/services", Access::Read),
 ];
 
-/// `service`'s paths; none for the local console.
+/// `service`'s paths.
 fn reach(service: Service) -> &'static [(&'static str, Access)] {
     use Access::{Device, Read, Write};
     match service {
@@ -298,7 +298,17 @@ fn reach(service: Service) -> &'static [(&'static str, Access)] {
             ("/proc", Read),
             ("/run", Write),
         ],
-        Service::Console => &[],
+        // Its displays and keyboards, the serial port; the service
+        // tools users and the logs and dumps it shows; option 8's
+        // volume, which PID 1 mounts under `/run`.
+        Service::Console => &[
+            ("/data/state", Write),
+            ("/data", Read),
+            ("/proc", Read),
+            ("/sys", Read),
+            ("/dev", Device),
+            ("/run", Write),
+        ],
     }
 }
 
@@ -309,7 +319,9 @@ fn calls(service: Service, process: u32) -> Vec<Rule> {
     let mut calls = match service {
         Service::Webd | Service::Schedd | Service::Probd | Service::Logd => common(&unix, false),
         Service::Fetchd | Service::Mgmtd => common(&inet, false),
-        Service::Updd => common(&unix, true),
+        // Their devices' requests: the update service's firmware
+        // variables, the local console's displays and terminals.
+        Service::Updd | Service::Console => common(&unix, true),
         Service::Netd => {
             let mut c = common(&[AF_UNIX, AF_INET, AF_INET6, AF_NETLINK, AF_PACKET], true);
             c.extend(any(&[
@@ -335,11 +347,6 @@ fn calls(service: Service, process: u32) -> Vec<Rule> {
             ));
             c
         }
-        Service::Console => {
-            let mut c = common(&unix, true);
-            c.extend(any(&[libc::SYS_mount, libc::SYS_umount2, libc::SYS_sync]));
-            c
-        }
     };
     calls.push(own_signals(process));
     calls
@@ -351,13 +358,18 @@ pub fn of(service: Service, process: u32) -> Policy {
     if matches!(service, Service::Fetchd | Service::Mgmtd) {
         list.extend(paths(&RESOLVER));
     }
-    let reach = (service != Service::Console).then(|| Rules {
+    // The local console asked which load-source unit to keep runs
+    // before `/data` is mounted: nothing of it is given, nor made.
+    if service == Service::Console && !std::path::Path::new("/data/state").is_dir() {
+        list.retain(|(p, _)| !p.starts_with("/data"));
+    }
+    let reach = Rules {
         paths: list,
         connect: Vec::new(),
         // Their peers' ports are settings.
         any_connect: matches!(service, Service::Fetchd | Service::Mgmtd),
         bind: Vec::new(),
-    });
+    };
     Policy {
         reach,
         calls: calls(service, process),
@@ -379,7 +391,9 @@ pub fn read_folders() -> Vec<&'static str> {
 }
 
 /// Calls no service ever makes: a policy that allows one is wrong.
-pub const NEVER: [libc::c_long; 16] = [
+pub const NEVER: [libc::c_long; 18] = [
+    libc::SYS_mount,
+    libc::SYS_umount2,
     libc::SYS_execve,
     libc::SYS_execveat,
     libc::SYS_fork,
@@ -457,8 +471,8 @@ mod tests {
             assert_eq!(action(service, libc::SYS_socket, [1, 1, 0, 0, 0, 0]), ALLOW);
         }
         // The web server answers on the listeners it was handed.
-        assert!(!of(Service::Webd, 1).reach.unwrap().any_connect);
-        assert!(of(Service::Mgmtd, 1).reach.unwrap().any_connect);
+        assert!(!of(Service::Webd, 1).reach.any_connect);
+        assert!(of(Service::Mgmtd, 1).reach.any_connect);
     }
 
     #[test]
@@ -470,11 +484,16 @@ mod tests {
     }
 
     #[test]
-    fn mounting_is_the_local_consoles_alone() {
+    fn every_service_is_under_landlock_and_none_mounts() {
         for service in ALL {
-            let mounts = action(service, libc::SYS_mount, [0; 6]) == ALLOW;
-            assert_eq!(mounts, service == Service::Console, "{service:?}");
-            assert_eq!(of(service, 1).reach.is_none(), service == Service::Console);
+            assert!(!of(service, 1).reach.paths.is_empty(), "{service:?}");
         }
+        // The local console writes the service tools users and reaches
+        // the volume PID 1 mounts for it.
+        let console = of(Service::Console, 1).reach.paths;
+        assert!(
+            console.contains(&("/run".to_string(), Access::Write)),
+            "{console:?}"
+        );
     }
 }

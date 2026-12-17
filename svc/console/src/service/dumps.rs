@@ -10,7 +10,7 @@ use panels::ui::{self, FormLine};
 use panels::{Flow, Help, Named as _, Panel, PanelFlow, kit};
 use servicedump::{Info, Store};
 
-use super::{volume, when};
+use super::{AskPid1, when};
 use crate::env::Env;
 use crate::menu::Outcome;
 
@@ -152,12 +152,11 @@ impl Panel<Env, Outcome> for Copy {
         let Some(from) = store().path(&self.name) else {
             return Flow::Error(format!("Dump {} is no longer kept.", self.name));
         };
-        let mounted = match volume::mount(&device, true) {
+        let mounted = match panels::volume::Volume::open(AskPid1::leaked(), &device, true) {
             Ok(m) => m,
             Err(e) => return Flow::Error(e),
         };
-        let to = mounted.path().join(&self.name);
-        match std::fs::copy(&from, &to) {
+        match mounted.copy_to(&from, &self.name) {
             Ok(n) => {
                 drop(mounted);
                 println!("dump {} copied to {device} by {}", self.name, env.user);
@@ -169,7 +168,7 @@ impl Panel<Env, Outcome> for Copy {
                     )),
                 )
             }
-            Err(e) => Flow::Error(format!("The dump was not copied: {e}.")),
+            Err(e) => Flow::Error(format!("The dump was not copied: {e}")),
         }
     }
 

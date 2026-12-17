@@ -107,6 +107,9 @@ pub struct Host {
     /// The outcome of the last web interface request, as
     /// [`fact::WEB_REQUEST`] says it.
     web_request: String,
+    /// The local console's last removable volume, as [`fact::VOLUME`]
+    /// says it: written by the thread that mounts it.
+    volume: std::sync::Arc<std::sync::Mutex<String>>,
     /// Set once the IPL reaches the storage service.
     sup: Option<Supervisor>,
     listener: Option<UnixListener>,
@@ -158,6 +161,7 @@ impl Host {
             reference: String::new(),
             synced: String::new(),
             web_request: String::new(),
+            volume: std::sync::Arc::default(),
             sup: None,
             listener: None,
             web: web::Web::default(),
@@ -484,6 +488,13 @@ impl Host {
             (fact::REFERENCE, self.reference.clone()),
             (fact::SYNCED, self.synced.clone()),
             (fact::WEB_REQUEST, self.web_request.clone()),
+            (
+                fact::VOLUME,
+                self.volume
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .clone(),
+            ),
             (fact::DATA, self.facts.data.clone()),
             (
                 fact::READY,

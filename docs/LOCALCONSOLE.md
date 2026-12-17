@@ -197,9 +197,11 @@ interface.
   staged, and how the last activation ended. F10 restarts into a
   pending slot; F9 cancels it.
 
-A volume is mounted read-only to read an image and without device
-files, set-user-ID or execution either way, and never when it is a
-load-source disk of this console.
+The console asks PID 1 for the volume: Landlock keeps it from mounting
+(`docs/SECURITY.md`). PID 1 mounts it by `base/panels`' rules, read-only
+to read an image and without device files, set-user-ID or execution
+either way, and never when it is a load-source disk of this console;
+it is written out and unmounted when the panel is done with it.
 
 ### 9. Power off or restart
 

@@ -56,6 +56,10 @@ impl Control for Host {
             self.lend_serial(value == fact::SERIAL_SESSION);
         } else if super::webreq::is_request(&key) {
             self.web_request(&key, &value);
+        } else if key == release::volume::NOTE_MOUNT {
+            self.volume_mount(&value);
+        } else if key == release::volume::NOTE_RELEASE {
+            self.volume_release();
         } else {
             self.say(Severity::Info, &format!("noted {key}: {value}"));
         }
@@ -216,6 +220,54 @@ impl Host {
         );
     }
 
+    /// The local console's option 8 asks for a removable volume, which
+    /// Landlock keeps it from mounting: mounted by `base/panels`' rules
+    /// on a thread of its own, the outcome in [`fact::VOLUME`].
+    fn volume_mount(&mut self, value: &str) {
+        let Some((n, device, write)) = release::volume::parse_request(value) else {
+            self.say(
+                Severity::Warning,
+                &format!("a volume request not understood: {value}"),
+            );
+            return;
+        };
+        self.say(
+            Severity::Info,
+            &format!(
+                "the local console asks for the removable volume {device}, to {}",
+                if write { "write" } else { "read" }
+            ),
+        );
+        let shared = std::sync::Arc::clone(&self.volume);
+        let set = move |v: String| {
+            *shared
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = v;
+        };
+        set(release::volume::busy(n));
+        std::thread::spawn(move || {
+            use panels::volume::Mounter as _;
+            let done = direct().mount(&device, write);
+            if let Err(e) = &done {
+                eprintln!("the removable volume {device} was not mounted: {e}");
+            }
+            set(release::volume::outcome(n, &done));
+        });
+    }
+
+    /// The local console is done with its volume: written out and
+    /// unmounted.
+    fn volume_release(&mut self) {
+        self.say(
+            Severity::Info,
+            "the local console's removable volume released",
+        );
+        std::thread::spawn(|| {
+            use panels::volume::Mounter as _;
+            direct().release(std::path::Path::new(release::volume::AT));
+        });
+    }
+
     /// Write `host.toml` and take the name and the zone into use.
     fn host_settings(
         &mut self,
@@ -264,5 +316,21 @@ impl Host {
                 &format!("a control request took {} ms", took.as_millis()),
             );
         }
+    }
+}
+
+/// The mount by `base/panels`' rules: a kernel name, never a disk of
+/// the load source, read-only to read, no devices, set-user-ID or
+/// execution.
+fn direct() -> panels::volume::Direct {
+    panels::volume::Direct {
+        at: release::volume::AT.into(),
+        own: || {
+            loadsource::disks::load_sources(&release::LOAD_SOURCE)
+                .into_iter()
+                .map(|s| s.disk)
+                .collect()
+        },
+        machine: "console",
     }
 }

@@ -1828,6 +1828,7 @@ dependencies = [
  "inventory",
  "loadsource",
  "logd",
+ "panels",
  "processor",
  "qmcbackup",
  "refcode",

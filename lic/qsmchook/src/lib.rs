@@ -48,6 +48,12 @@ pub fn confine_trip(service: &str) -> String {
     format!("confine-trip-{service}")
 }
 
+/// The hook `confine-reach-<service>`: that service tries a write
+/// beyond its paths once confined, and says what the kernel answered.
+pub fn confine_reach(service: &str) -> String {
+    format!("confine-reach-{service}")
+}
+
 /// The SMBIOS OEM string that switches the hook `name` on:
 /// `qsmc.hook=<name>`.
 pub fn oem_string(name: &str) -> String {

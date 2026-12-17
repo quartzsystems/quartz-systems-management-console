@@ -11,7 +11,6 @@
 pub mod dumps;
 pub mod problems;
 pub mod update;
-pub mod volume;
 
 use console::Screen;
 use panels::ui;
@@ -24,6 +23,63 @@ type Step = PanelFlow<Env, Outcome>;
 
 /// The menu's title.
 pub const TITLE: &str = "Service Functions";
+
+/// The console's removable volume, mounted by PID 1 on its request:
+/// Landlock keeps the console from mounting (`release::volume`).
+#[derive(Debug, Default)]
+pub struct AskPid1 {
+    /// The request of the volume mounted, released with it.
+    n: u32,
+}
+
+/// The longest PID 1 is given to mount a volume: each file system is
+/// tried in turn on a slow device.
+const MOUNT_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
+
+impl AskPid1 {
+    /// A mounter that lives as long as the panel that holds its volume.
+    pub fn leaked() -> &'static mut Self {
+        Box::leak(Box::default())
+    }
+
+    fn control() -> supervise::control::Client {
+        let appliance = release::appliance(|_| {}, |_, _| {});
+        supervise::control::Client::new(appliance.control_socket())
+    }
+}
+
+impl panels::volume::Mounter for AskPid1 {
+    fn mount(&mut self, device: &str, write: bool) -> Result<std::path::PathBuf, String> {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        use supervise::control::Calls as _;
+        static NEXT: AtomicU32 = AtomicU32::new(1);
+        // PID 1 says this request is busy before it answers the note,
+        // so an outcome read after is this one's or none.
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        self.n = n;
+        let mut c = Self::control();
+        c.note(
+            release::volume::NOTE_MOUNT.into(),
+            release::volume::request(n, device, write),
+        )
+        .map_err(|e| down("PID 1", &e))?;
+        let began = std::time::Instant::now();
+        while began.elapsed() < MOUNT_WAIT {
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            let status = c.status().map_err(|e| down("PID 1", &e))?;
+            let fact = status.fact(release::fact::VOLUME).unwrap_or("");
+            if let Some(done) = release::volume::read_outcome(fact, n) {
+                return done;
+            }
+        }
+        Err(format!("{device} was not mounted within a minute."))
+    }
+
+    fn release(&mut self, _at: &std::path::Path) {
+        use supervise::control::Calls as _;
+        let _ = Self::control().note(release::volume::NOTE_RELEASE.into(), self.n.to_string());
+    }
+}
 
 /// A service that did not answer, said as a person reads it.
 pub(crate) fn down(who: &str, e: &dyn std::fmt::Display) -> String {

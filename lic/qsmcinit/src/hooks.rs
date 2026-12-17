@@ -75,6 +75,10 @@ pub const CONFINE_LEARN: &str = "confine-learn";
 /// confined, once.
 pub const CONFINE_TRIP: &str = "confine-trip-";
 
+/// `confine-reach-<service>`: that service tries a write beyond its
+/// paths once confined, and says what the kernel answered.
+pub const CONFINE_REACH: &str = "confine-reach-";
+
 /// Write the services' confinement hooks (`sandbox::HOOKS`) from this
 /// IPL's, before any service starts.
 pub fn write_confine() {
@@ -88,6 +92,8 @@ pub fn write_confine() {
             lines.push("learn".to_string());
         } else if let Some(service) = hook.strip_prefix(CONFINE_TRIP) {
             lines.push(format!("trip {service}"));
+        } else if let Some(service) = hook.strip_prefix(CONFINE_REACH) {
+            lines.push(format!("reach {service}"));
         }
     }
     let _ = std::fs::write(sandbox::HOOKS, joined(&lines));

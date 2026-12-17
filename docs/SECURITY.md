@@ -51,7 +51,7 @@ Every service is confined in three layers (`lic/sandbox`):
    only (no `fork`), `prctl` to name a thread, `ioctl` to see a terminal
    or set a descriptor's mode (the storage, update, network and local
    console services take any, for their devices), `tgkill` to its own
-   process. `execve`, `ptrace`, `mount` (but the local console's),
+   process. `execve`, `ptrace`, `mount`, `umount2`,
    `setuid`, `unshare`, `bpf`, `kexec_load` and the rest are refused to
    every service (a unit test holds each filter to that list). Any call
    not allowed ends the service with `SIGSYS`: PID 1 posts `A3001085`
@@ -60,7 +60,7 @@ Every service is confined in three layers (`lic/sandbox`):
 
 | Process | User | Capabilities, and why | Reads | Writes | Listens | Connects | Filter |
 |---|---|---|---|---|---|---|---|
-| `qsmcinit` (PID 1) | root | all: it mounts, writes the A/B record and the firmware's variables, opens the web server's listeners, starts and ends the services, powers off | everything | the record, `/data/state` at the IPL, `/data/log/panics`, the console's dumps | its control socket `/run/qsmcinit.sock`; 443 and 80 on the `open` address, handed to `webd` | nothing | none: PID 1 is the trust root |
+| `qsmcinit` (PID 1) | root | all: it mounts (option 8's removable volume too, on the local console's request), writes the A/B record and the firmware's variables, opens the web server's listeners, starts and ends the services, powers off | everything | the record, `/data/state` at the IPL, `/data/log/panics`, the console's dumps | its control socket `/run/qsmcinit.sock`; 443 and 80 on the `open` address, handed to `webd` | nothing | none: PID 1 is the trust root |
 | `webd` | root | none | `/data` (a backup reads its folders; files it may not read it passes over), `/qsmc/catalogue.json`, `/proc/uptime`, `/proc/cpuinfo`, `/proc/sys/kernel/osrelease`, `/dev/urandom` | `/data/state`, `/data/web`, `/data/restore`, `/data/dumps/console` (deletes), `/tmp` (a network form's check), `/run` (its socket for the local console) | the listeners PID 1 hands it, and `/run/qsmcwebd.sock` | unix sockets of PID 1, `mgmtd`, `schedd`, `fetchd`, `probd`, `updd`, `netd`; no TCP | 96 calls |
 | `fetchd` | 23991, the download service's own | `CHOWN`, `DAC_OVERRIDE` until it owns its folders, `SETUID`, `SETGID` until it is its user; then none | `/data/state`, `/qsmc/keys`, the resolver's files, `/dev/urandom` | `/data/fetch`, `/data/updates` | `/run/qsmcfetchd.sock` (bound before) | the stream server's TCP port, DNS; PID 1's socket | 96 calls |
 | `mgmtd` | 23990, the managed-systems service's own | `SETUID`, `SETGID` until it is its user; then none | `/data/state` (its QSI key is readable by its user alone), `/data/updates`, `/proc/sys/kernel/hostname`, the resolver's files, `/dev/urandom` | `/data/mgmt` | `/run/qsmcmgmtd.sock`, `/run/qsmcmgmtd-consoles.sock` (bound before, mode 0600) | each paired system's QSI port, DNS; PID 1's socket | 96 calls |
@@ -70,17 +70,10 @@ Every service is confined in three layers (`lic/sandbox`):
 | `logd` | root | `SYSLOG`: the kernel's log, root's alone | `/dev/kmsg`, `/proc/sys/kernel/random/boot_id` | `/data/log`, `/run` (its socket) | `/run/logd.sock` | nothing | 96 calls |
 | `netd` | root | `NET_ADMIN`, `NET_RAW`, `NET_BIND_SERVICE` (DHCP), `SYS_TIME` (NTP sets the clock) | `/sys` | `/data/state` (`network.toml`), `/etc` (the resolver's file), `/proc/sys/net`, `/dev/rtc0`, `/run` (its socket) | `/run/netd.sock`, UDP 68 | DHCP, DNS, NTP; netlink | 99 calls |
 | `stgd` | root | `SYS_ADMIN` (ublk), `SYS_RAWIO`, `IPC_LOCK` and `SYS_RESOURCE` (io_uring's buffers), `DAC_OVERRIDE`, `FOWNER` | `/sys`, `/proc` | the load-source disks (`/dev`), `/sys/firmware/efi/efivars`, `/run` | `/run/qsmcstgd.sock` | PID 1 | 99 calls |
-| `qsmccons` | root | `SYS_TTY_CONFIG` (the display's console), `SYS_ADMIN` (option 8's removable volume) | as root: not under Landlock, which would refuse option 8's `mount` | `/data/state/users.db`, the removable volume | nothing | the services' sockets | 99 calls |
+| `qsmccons` | root | `SYS_TTY_CONFIG` (the display's console) | `/data` (the logs and dumps it shows), `/proc`, `/sys`; its displays, keyboards and the serial port (`/dev`) | `/data/state` (the service tools users), `/run` (its users' store; option 8's removable volume, which PID 1 mounts for it at `/run/qsmccons/volume`) | nothing | the services' sockets; PID 1's for the volume | 96 calls |
 
-Two keep more than the rest, and why it is accepted:
+One keeps more than the rest, and why it is accepted:
 
-- **The local console has no Landlock.** Landlock refuses `mount` to a
-  domain, and option 8 mounts a removable volume for an update image or
-  a dump. It keeps its seccomp filter and its two capabilities, it reads
-  nothing from the network, and its operator is at the machine. Asked of
-  QS/VS: a volume mounted by PID 1 on the console's request
-  (`docs/OPEN_QUESTIONS.md`, item 42), after which the console is under
-  Landlock like the rest.
 - **`mgmtd` and `fetchd` may connect to any TCP port.** Their peers'
   ports are settings (a system's address and port, the stream server's
   URL). Their seccomp filters give them `inet` sockets; Landlock gives
