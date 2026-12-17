@@ -478,6 +478,205 @@ Then, also at Cody's request:
   `qsi` and `qsisess` changed; `kernel/`, the toolchain and `deny.toml`
   did not. The workspace's and the fuzzer's manifests and locks.
 
+## V1R1M3 (2026-12-17): the last pins, the stand-ins gone, the joint gate
+
+The handoff for V1R1M3 in five sections. Cody chose to leave Section 2
+(a device released from the I/O tab) out until a QS/VS host's hello says
+QSI bit 29; everything else is done, and is below.
+
+### The pins
+
+| Commit | What |
+| --- | --- |
+| `5e1cfdd` Move the QS/VS pin to cdc7db3 and QS/400 to 523c7f6 | QS/VS from `c65646262a73d7e9c07003c5ec65b4233feec1fc` to `cdc7db32d12c59a619dc478221567fa037e36f99` (its `v1.0.1`, V1R0M1); QS/400 from `de8e467f066f30acd38b00a753dac97374e767f7` to `523c7f6e41e89f1f4adaa231c8cc696301e17e9b`, which that commit pins. The workspace's and the fuzzer's manifests and locks; `kernel/`, the toolchain and `deny.toml` unchanged |
+
+What the pins changed here, in the same commit:
+
+- `qsweb` gives every answer its security headers
+  (`qsweb::http::headers`); the console's own policy and
+  `CLOSE_HANDLER` are gone, the help window's Close window is the
+  navigation script's (`data-qsclose`), and the console sets
+  `Strict-Transport-Security: max-age=0` before `qsweb` adds its year
+  (`webd::serve::HSTS`, open question 52, `docs/WEB.md`).
+- `base/logd` and `base/netd` take a reach check, and `base/panels` the
+  machine's words (`units::Product`, `PowerWords`): the console passes
+  its own.
+- `base/logd` bounds the code history (4 MiB a file, 32 MiB in all), so
+  the console's is bounded; the local console reads every file of it
+  (`ede0c5d`).
+- The simulator answers device release's requests as unknown, as QS/VS
+  V1R0M1 does.
+
+The golden screens that changed: `console-log-system-help` and
+`console-log-history-help` (`c2d6a97`), whose help is `base/panels`'
+("every code the host has posted", open question 51). Built from empty
+at `5e1cfdd`: `doctor`, `deny`, `notices --check`, `all`,
+`--test-image all` and the next and broken variants passed.
+
+### The items
+
+| Section | Item | Commits |
+| --- | --- | --- |
+| 0 | the pins, `qsweb`'s headers from the crate, the goldens | `5e1cfdd`, `c2d6a97` |
+| 1 | stand-in 35 deleted: the console's power and units words through `base/panels` | `0e2081d` |
+| 1 | stand-in 36 deleted: the fuzzer by `buildaid::fuzz` | `49e8436` |
+| 1 | stand-in 39 deleted: sign-on through `httpc` with the browser's `Host` | `f8dfa96` |
+| 1 | stand-in 40 deleted: a refused upload answered at once by `qsweb` | `ad84088`, `b6df08b` |
+| 1 | stand-in 41 deleted: the console's folders kept by `update::state_copy` | `5a8e959` |
+| 1 | stand-in 42 deleted: option 8's volume mounted by PID 1; the local console confined | `a604839`, `b4d70e9` |
+| 1 | stand-in 49 deleted: a body said two ways refused by `qsweb` | `f766b72` |
+| 1 | stand-in 50 deleted: Landlock by `base/confine` | `383b9b9` |
+| 1 | the console's code history bounded by `base/logd`, read whole | `5e1cfdd`, `ede0c5d` |
+| 1 | the update from V1R1M2 and back: `serv-previous` | `f228ee4`, `ffa6b7c` |
+| 1 | the open questions closed with both sides' commits; 51 to 54 written | `65a4798`, `defd51c` |
+| 2 | a device released from the I/O tab | not done: `BLOCKED(phase8)` below |
+| 3 | the joint gate, `joint-host` and `joint-standalone` | `91d82c4`, `900e99e` to `a1b81dd` |
+| 4 | a Recommended column in `docs/DESIGN_REVIEW.md` | `4e2a253` |
+| 5 | `docs/QUALIFICATION.md` at V1R1M3 | `9f29b9e` |
+| 5 | `VERSION` 1.1.3, the notices, the release notes | `ec730a5`, `abc9068`, `1b41913`, `280e603` |
+
+The open questions closed (35, 36, 39 to 42, 49, 50) name the QS/VS
+commits `9f5f6a3`, `8142dad`, `1a3e991`, `a15eb4b`, `bd50e9d`, `f41ead8`
+and the QS/400 commits `96ba03b65`, `9104b4131`, `b51027e0b`
+(`docs/OPEN_QUESTIONS.md`). QS/VS's open question 40 is now Cody's to
+close.
+
+### The joint gate's run
+
+`joint-host` and `joint-standalone` run the console beside real
+products under QEMU, no simulator (`tools/conformance/src/suite/joint/`):
+a QS/VS host installed from its own ISO, QS/400 installed in a partition
+through the terminal window, a standalone QS/400. They run by hand, as
+`mgmt-host` does, with what they install named by `QSMC_QSVS_ISO`,
+`QSMC_QSVS_UPDATE`, `QSMC_JOINT_QS400_ISO` and `QSMC_QS400_IMAGE`.
+
+What was run, on 2026-12-17, in WSL with KVM:
+
+- The console: its test image at `472720b` (the product's code since is
+  the same: only the harness and documents changed), signed by a key
+  made by `build keys` so that it is release-style (`QSMC_KEY_KIND=release`,
+  no "development key" on its pages); its next (V1R1M4, `QSMC_NEXT_SCHEMA=1`)
+  and broken (V1R1M4, `QSMC_TEST_WEBD_BROKEN=1`) variants with the same
+  key.
+- QS/VS V1R0M1 at `cdc7db3`, its test image's ISO
+  (`QSVS-V1R0M1-da63ecf77722.iso`), and its V1R0M2 update
+  (`QSVS-V1R0M2-update-db4525831a7c.upd`, `QSVS_FIXES=QV00001`), under a
+  key of QS/VS's `build keys`.
+- QS/400 V1R2M0: its ISO (`QS400-V1R2M0-4806c6d4d763.iso`) with the
+  response file renamed, so that the install is attended (`INSTALL.RSP`
+  to `INSTALL.RSX`, in ISO 9660, Rock Ridge and Joliet), and its disk
+  image (`qs400-V1R2M0-8cffbac694ab.img`) as the standalone system.
+
+The results:
+
+- `joint-host` passed in 24 min, the harness at `a1b81dd`:
+  1. the console installed from its ISO; QS/VS installed from its ISO
+     unattended in 19 s; its pairing password read at Service Tools;
+     the host added and Connected; its Capabilities tab from its hello.
+  2. switch JSW1 with its uplink on `eth1`; pool JPOOL mirrored on two
+     units with a hot spare; the media repository; virtual disk JLS01.
+  3. QS/400's ISO, 237,742,080 bytes, streamed whole through Virtual
+     Optical in 2 s (`QMC2401`).
+  4. JPART made by the wizard, activated from D in Manual, QS/400
+     installed in 2 min through the window with the harness answering
+     its 15 screens, 11 codes on the partition's row as they came, to
+     Sign On; QSECOFR signed on.
+  5. entitlement 0.75 while running (`QMC3122`); 22 through its
+     confirmation (`QMC5003`), the 2 GiB dump listed and downloaded
+     whole; settings changed and saved as profile RUN (`QMC3202`);
+     21 at a normal keylock refused in QS/VS's words (`QVS2307`); shut
+     down from the operating system and immediately; the host restarted
+     from the console (`QMC2203`) and the partition started with it to
+     Sign On; a scheduled shut down Completed.
+  6. a unit of JPOOL pulled (QEMU's `drive_del`): `A2007020` at the
+     host and as an event at the console with its location; the spare
+     taken (`C2007040`) and rebuilt to (`C2007035`); a note from the
+     console; the event closed at the host.
+  7. QS/VS V1R0M2 from the `qsvs` stream, its plan saved first: rolled
+     back by `fail-trial`, then confirmed; the console's broken V1R1M4
+     back on V1R1M3, then its next V1R1M4 confirmed; the host Connected
+     after each.
+  8. a plan captured, JPART deleted with its disk kept and JSW1
+     deleted, the plan deployed back in 3 steps (`QMC6002`), JPART
+     activated on its kept disk to Sign On.
+  10. no service of either product restarted; the problems opened were
+     the steps' own (6 and 7) and one of open question 54; the
+     console's dump (27 files) and the host's (33 files) free of every
+     password, key and hash.
+- `joint-standalone` passed in 100 s (step 9), the harness at
+  `900e99e`: QSECOFR signed on in the
+  standalone system's console window; its control panel's 15 functions
+  listed and 21 refused at a normal keylock (`QMC5010`); its Status tab
+  (51 jobs, 1 signed on, the system ASP 29.9 % used); step 10 as above
+  for the console's dump.
+- `serv-previous` passed in 124 s, the harness at `f228ee4`: a console installed from V1R1M2's
+  test ISO (tag `v1.1.2`, the same key) with a user, two managed
+  systems and a plan took V1R1M3 from the `qsmc` stream; its trial kept
+  from confirming (`refuse-confirm`, `short-trial`), it came back on
+  V1R1M2 with its 16 state files as they were (`C3007070` from V1R1M2's
+  own code); then V1R1M3 confirmed with the users, systems and plan
+  across and both systems Connected.
+
+What the gate found, and where each went:
+
+| Found | Where |
+| --- | --- |
+| the local console, newly confined, could not delete a dump (found by `serv-local` in CI at `f228ee4`) | fixed, `b4d70e9` |
+| a partition's first hello after its LIC install says Normal before QS/400 has read its keylock, and QS/VS opens `A2009030` | QS/400's: open question 54, in the release notes' known limits; the gate reports that problem by its code and fails on any other (`2d6e23c`) |
+| the gate's own reading of the pages: an uplink's location for its name, the pool's word, the Dumps page's keys, a profile saved from a running partition, a confirmation posted twice, a dump listed after it is written | fixed in the harness, `900e99e` to `a1b81dd` |
+
+Once, in the fourth of ten runs of `joint-host`, the partition stopped
+after writing its Licensed Internal Code to 100 % and wrote nothing more
+in 90 min; the host still ran. It was not seen again in the six runs
+after, and its host's logs were not kept then; a failed step now keeps
+them (`3639c5a`). The host posts `A2013010` (no IOMMU) at every IPL
+under QEMU, before the gate's first readings.
+
+What QEMU cannot show of the real-machine steps, each in
+`docs/QUALIFICATION.md`: a disk pulled from a real backplane (QEMU
+removes the drive), firmware and Secure Boot on the Dell, Cody's release
+keys on the streams (the run's keys are its own), a person at the
+terminal window (the harness types), and the uplink with a carrier
+(`eth1 (no carrier)` on QEMU's user network). A device released, step 2's
+and step 5's, waits on QS/VS.
+
+### The runs
+
+- CI run 49978496931 and QEMU run 49978496883 passed every shard at
+  `472720b`, the product's code the release is built from.
+- At `a1b81dd`: CI run 50016288288 and QEMU run 50016288328 passed
+  every shard.
+- The release, built twice from clean with the release keys: release
+  run 50016370940 at `a1b81dd`, build `v1.0.0-61-ga1b81dd`, "built twice
+  from clean: 12 files the same, byte for byte"; the same keys
+  (`qsmc-db.cer` unchanged); artifact `release-V1R1M3`.
+
+| SHA-256 | File |
+| --- | --- |
+| `07c03f75329878ca24e8c33c6b2463de3765c8f711d2a01bd507f312e46cee36` | `MANIFEST.json` |
+| `96ef79f8490e5c7dca01f2c20ef095321bea5da2eaaabdd274ee7fa70532bd84` | `MANIFEST.sig` |
+| `787a97a4bcc7f2a21a1904c712eca66f077ef901cec7cb7261f421ffbc037ab1` | `NOTICES.txt` |
+| `d9066f4172d3b147dc06c8cdc57c178039c2f69b6a8f50906abc598d84507805` | `QSMC-V1R1M3-c006bd7d7582.iso` |
+| `9f6013cc8c95097c913493383df034327782fc3c95e6deeb890cedb6cd55ba44` | `QSMC-V1R1M3-update-9f6013cc8c95.upd` |
+| `152b0b99a0b694c8f4ed381c54fa6b3be37582b4f4c3bc16dd00da49105c93c8` | `RELEASE_NOTES_V1R1M3.md` |
+| `5cc280c4874dfe2dc11d2bf8c8eb145bf1905fde93035ffcfea75219c565e2bf` | `catalogue.json` |
+| `6c62e40def94df69400351f4be242dbd4203069fdf55a3a20e1c982a9d980cc1` | `catalogue.schema.json` |
+| `f4b57224f3649063f12b05fbf258f1a0f6844d2a98cb79e53df58245289efe5f` | `qsmc-db.cer` |
+| `35320fac40ad31e3dc0b56eead0c2cf323bfda61d866c6c219907800508a837b` | `stream/index.toml` |
+
+The tag goes on `a1b81dd` or a later commit that changes documents
+alone; a release from any other commit is built and recorded again.
+
+### Not done
+
+- BLOCKED(phase8): a device released from the I/O tab: QS/VS's hello at `cdc7db3` leaves bit 29 out (open question 53).
+- BLOCKED(phase8): the joint gate runs by hand: CI builds neither QS/VS's ISO nor QS/400's.
+- NEEDS-CODY: the tag `v1.1.3` and the GitHub release on it; the steps of
+  `docs/QUALIFICATION.md` on real machines; the design's answers
+  (`docs/DESIGN_REVIEW.md`, its Recommended column); open question 52
+  (HSTS); QS/VS's open question 40.
+
 ## Not done
 
-- For QS/VS: `refcodes.ndjson` grows without a bound; the fix is QS/VS's.
+- Of Phase 8 before V1R1M3, nothing: `refcodes.ndjson` is bounded by
+  `base/logd` since the pin at `cdc7db3`. V1R1M3's are listed above.
