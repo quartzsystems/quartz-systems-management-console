@@ -30,8 +30,9 @@ Every service is confined in three layers (`lic/sandbox`):
    row keeps, every other taken from its bounding set before `exec`, and
    no new privileges (`base/supervise`, `lic/qsmcinit/src/host/table.rs`).
    `mgmtd` and `fetchd` then become their own users for good.
-2. **Landlock.** Before its first thread, a service restricts itself to
-   the paths and access its policy names (`lic/sandbox/src/policy.rs`):
+2. **Landlock** (`base/confine::landlock`). Before its first thread, a
+   service restricts itself to the paths and access its policy names
+   (`lic/sandbox/src/policy.rs`):
    files under any other path cannot be opened, listed, made or removed,
    whatever their owner and mode. TCP is restricted too: no service may
    bind a TCP port of its own (the web server's listeners are opened by

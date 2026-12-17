@@ -210,7 +210,7 @@ lic/            PID 1, release, the product's binaries
   consdump/       the console's service dump over base/servicedump: what it takes, what it leaves out
   release/        the release over QS/400's vrm, the banner, the prefixes, the Appliance and its interface roles, LOAD_SOURCE, status facts and screen, the processor's words
   refcode/        the console's reference codes (docs/REFCODES.md), each base event's, the poster
-  sandbox/        every service confined: Landlock's paths and ports, base/confine's seccomp filter, each service's policy (docs/SECURITY.md)
+  sandbox/        every service confined: each service's policy of paths, ports and calls, under base/confine's Landlock and seccomp filter (docs/SECURITY.md)
 web/            the web interface (docs/WEB.md)
   webd/           qsweb under rustls: the listeners PID 1 hands over, TLS and the certificate, the limits and headers, the self-test
   users/          web users, roles and the matrix, sign-on rules, web.toml, the web server's socket protocol (docs/WEBUSERS.md)

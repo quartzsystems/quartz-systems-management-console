@@ -5,8 +5,8 @@
 //! QS/MC's services confined (`docs/SECURITY.md`). PID 1 starts each
 //! with only the capabilities it keeps and no new privileges; then,
 //! before it starts a thread, the service confines itself here:
-//! Landlock gives it only its paths and no TCP of its own but what its
-//! job is, and `base/confine`'s seccomp filter only its calls. Any
+//! `base/confine`'s Landlock gives it only its paths and no TCP of its
+//! own but what its job is, and its seccomp filter only its calls. Any
 //! other call ends it with `SIGSYS`, which PID 1 posts as `A3001085`
 //! and supervision restarts it.
 //!
@@ -15,12 +15,9 @@
 //! instead, so a run lists what a policy lacks; `trip <service>` has
 //! that service make a forbidden call once it is confined.
 //!
-//! - [`landlock`]: the paths and ports.
-//! - [`policy`]: each service's.
+//! - [`policy`]: each service's paths, ports and calls.
 //! - [`service`]: the services, by name.
 
-#[cfg(target_os = "linux")]
-pub mod landlock;
 #[cfg(target_os = "linux")]
 pub mod policy;
 pub mod service;
@@ -59,7 +56,7 @@ pub fn confine(service: Service) -> std::io::Result<()> {
     let (learn, trip) = hooks(service);
     let policy = policy::of(service, std::process::id());
     if let Some(reach) = &policy.reach {
-        landlock::restrict(reach)?;
+        confine::landlock::restrict(reach)?;
     }
     if learn {
         confine::sys::report_refused_calls(service.name())?;

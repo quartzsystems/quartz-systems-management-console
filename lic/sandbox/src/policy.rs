@@ -9,7 +9,7 @@
 
 use confine::bpf::Rule;
 
-use crate::landlock::{Access, Rules};
+use confine::landlock::{Access, Rules};
 pub use crate::service::{ALL, Service};
 
 /// A service's whole policy.

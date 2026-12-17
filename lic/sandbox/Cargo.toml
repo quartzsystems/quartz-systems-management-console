@@ -1,6 +1,6 @@
 [package]
 name = "sandbox"
-description = "QS/MC's services confined: each one's paths and ports under Landlock, its calls under base/confine's seccomp filter"
+description = "QS/MC's services confined: each one's policy of paths, ports and calls, under base/confine's Landlock and seccomp filter"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
