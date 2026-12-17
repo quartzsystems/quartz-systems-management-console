@@ -71,7 +71,7 @@ pub(crate) fn env(name: &str, how: &str) -> Result<PathBuf, String> {
 }
 
 /// The screen a new window's socket is sent first: its rows' text.
-pub(super) fn shown(b: &Browser, window: &str) -> Result<String, String> {
+pub(crate) fn shown(b: &Browser, window: &str) -> Result<String, String> {
     let mut ws = b.websocket(&format!("{window}/ws"))?;
     let end = Instant::now() + Duration::from_secs(15);
     while Instant::now() < end && !ws.closed {
@@ -88,7 +88,7 @@ pub(super) fn shown(b: &Browser, window: &str) -> Result<String, String> {
 
 /// Wait for one of `wanted` on the partition's screen with its
 /// keyboard open (a key while it says `X SYSTEM` is lost): its index.
-fn screen_of(
+pub(crate) fn screen_of(
     b: &Browser,
     window: &str,
     wanted: &[&str],
@@ -113,7 +113,7 @@ fn screen_of(
 
 /// Keys typed in the window, as its script sends them; once more when
 /// the socket is refused before any is sent.
-fn typed(b: &Browser, window: &str, keys: &[(&str, &str)]) -> Result<(), String> {
+pub(crate) fn typed(b: &Browser, window: &str, keys: &[(&str, &str)]) -> Result<(), String> {
     typed_once(b, window, keys).or_else(|e| {
         eprintln!("the window's socket: {e}; again");
         std::thread::sleep(Duration::from_secs(3));
@@ -143,7 +143,7 @@ fn signed_on_400(b: &Browser, window: &str) -> Result<String, String> {
 
 /// QSECOFR signed on in the window with the first of `passwords` that
 /// it takes: the screen after.
-pub(super) fn signed_on_with(
+pub(crate) fn signed_on_with(
     b: &Browser,
     window: &str,
     passwords: &[&str],
@@ -221,7 +221,7 @@ fn reaches(h: &Beside, id: u32, state: PartitionState, within: Duration) -> Resu
 }
 
 /// The codes on the first page of the partition's history.
-pub(super) fn codes(page: &str) -> Vec<String> {
+pub(crate) fn codes(page: &str) -> Vec<String> {
     page.split("/qsmc/refcode/")
         .skip(1)
         .filter_map(|s| s.get(..8))

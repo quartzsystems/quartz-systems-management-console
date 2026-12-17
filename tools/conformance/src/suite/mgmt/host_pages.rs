@@ -39,7 +39,7 @@ pub(crate) const POOL: &str = "MCPOOL";
 const VDISK: &str = "MCLS01";
 const SWITCH: &str = "MCSW1";
 const SAVED: &str = "SAVED1";
-const IPL_COMPLETE: &str = "C6001090";
+pub(crate) const IPL_COMPLETE: &str = "C6001090";
 /// The image's name in the media library: a store name has no dot.
 const IMAGE: &str = "QS400";
 /// The blank further disk.
@@ -53,17 +53,17 @@ const FIRST: [&str; 5] = [
     "Sign On",
 ];
 /// How long the IPL from D may take to its first screen.
-const IPL: Duration = Duration::from_mins(40);
+pub(crate) const IPL: Duration = Duration::from_mins(40);
 /// QSECOFR's password after this ISO's install, as QS/VS's suite has it,
 /// then the one it ships with.
-const SECOFR: [&str; 2] = ["Quartz1", "QSECOFR"];
+pub(crate) const SECOFR: [&str; 2] = ["Quartz1", "QSECOFR"];
 
-fn step(n: usize) -> String {
+pub(crate) fn step(n: usize) -> String {
     format!("/qsmc/partitions/create/step/{n}")
 }
 
 /// Next on wizard step `n` with `set`: it must lead to step `n + 1`.
-fn next(b: &mut Browser, n: usize, set: &[(&str, &str)]) -> Result<(), String> {
+pub(crate) fn next(b: &mut Browser, n: usize, set: &[(&str, &str)]) -> Result<(), String> {
     let r = post_form(b, &step(n), ("next", "Next >"), set)?;
     let to = r.header("location").unwrap_or("");
     if r.status == 303 && to.ends_with(&step(n + 1)) {
@@ -86,7 +86,7 @@ pub(crate) fn free_disk(html: &str) -> Option<String> {
 }
 
 /// The text of `html`, its tags gone.
-fn text_of(html: &str) -> String {
+pub(crate) fn text_of(html: &str) -> String {
     qsweb::golden::tokens(html)
         .into_iter()
         .filter_map(|t| match t {
@@ -296,81 +296,19 @@ pub fn host_pages(run: &crate::suite::base::Run<'_>) -> Result<String, String> {
         )?;
         (SWITCH.to_string(), "made from Virtual Ethernet")
     };
-    let first = page(b, &format!("{}?ms={name}", step(1)))?;
-    let id = field(&first, &step(1), "id");
-    next(b, 1, &[("id", &id), ("n", PART), ("d", "Made by suite 13")])?;
-    next(b, 2, &[("p", PROFILE), ("dft", "on")])?;
-    next(
+    let (id, made) = wizard(
         b,
-        3,
-        &[
-            ("m", "shared"),
-            ("min", "0.50"),
-            ("des", "1.00"),
-            ("max", "2.00"),
-            ("vmin", "1"),
-            ("vdes", "1"),
-            ("vmax", "2"),
-        ],
-    )?;
-    next(b, 4, &[("min", "2048"), ("des", "2048"), ("max", "2048")])?;
-    next(b, 5, &[])?;
-    let s6 = page(b, &step(6))?;
-    let add = post_on(b, &s6, &step(6), ("add", "Add..."), &[("t", "Ethernet")])?;
-    let r = post_on(
-        b,
-        &add.text(),
-        &step(6),
-        ("keep", "OK"),
-        &[("sw", &sw), ("vlan", "1")],
-    )?;
-    if r.status != 303 {
-        return Err(format!(
-            "the Ethernet adapter's OK: {}",
-            message_of(&r.text())
-        ));
-    }
-    let s6 = page(b, &step(6))?;
-    let add = post_on(
-        b,
-        &s6,
-        &step(6),
-        ("add", "Add..."),
-        &[("t", "SCSI client (virtual disk)")],
+        &Wizard {
+            host: &name,
+            part: PART,
+            about: "Made by suite 13",
+            profile: PROFILE,
+            switch: &sw,
+            backing: &format!("{POOL}/{VDISK}"),
+            image: IMAGE,
+        },
     )?;
     let backing = format!("{POOL}/{VDISK}");
-    if add.status != 200 || !add.text().contains(&backing) {
-        return Err(format!(
-            "step 6's Add does not offer {backing}: {}",
-            add.status
-        ));
-    }
-    let r = post_on(
-        b,
-        &add.text(),
-        &step(6),
-        ("keep", "OK"),
-        &[("disk", &backing), ("req", "on")],
-    )?;
-    if r.status != 303 {
-        return Err(format!("the adapter's OK: {}", message_of(&r.text())));
-    }
-    next(b, 6, &[])?;
-    next(b, 7, &[("opt", "on"), ("iso", IMAGE)])?;
-    next(
-        b,
-        8,
-        &[
-            (
-                "src",
-                "D (optical/install) - first install from mounted ISO",
-            ),
-            ("key", "Manual"),
-            ("bm", "Service - manual IPL"),
-        ],
-    )?;
-    let r = post_form(b, &step(9), ("finish", "Finish"), &[])?;
-    let made = message_of(&expect(b, &r, "QMC3130")?);
     // The drive and its image on Virtual Optical before any activation.
     let mut drives = String::new();
     until(
@@ -390,16 +328,19 @@ pub fn host_pages(run: &crate::suite::base::Run<'_>) -> Result<String, String> {
         },
     )
     .map_err(|e| format!("{e}: Virtual optical drives shows `{}`", text_of(&drives)))?;
-    let activate = format!("/qsmc/partition/{name}/{id}/activate");
     until(
         "the partition at the console",
         Duration::from_mins(1),
-        || Ok(b.get(&activate)?.status == 200),
+        || {
+            Ok(b.get(&format!("/qsmc/partition/{name}/{id}/activate"))?
+                .status
+                == 200)
+        },
     )?;
-    let r = post_form(
+    let confirm = activate(
         b,
-        &activate,
-        ("ok", "OK"),
+        &name,
+        &id,
         &[
             ("key", "Manual"),
             ("src", "D"),
@@ -407,17 +348,6 @@ pub fn host_pages(run: &crate::suite::base::Run<'_>) -> Result<String, String> {
             ("tw", OFF),
         ],
     )?;
-    let to = r
-        .header("location")
-        .ok_or_else(|| {
-            format!(
-                "Activate did not lead to its confirmation: {} {}",
-                r.status,
-                message_of(&r.text())
-            )
-        })?
-        .to_string();
-    let confirm = page(b, &to)?;
     // The table's last column, its one row after the heads.
     let row = confirm
         .split("Virtual optical</th>")
@@ -432,8 +362,6 @@ pub fn host_pages(run: &crate::suite::base::Run<'_>) -> Result<String, String> {
             text_of(&confirm)
         ));
     }
-    let r = post_on(b, &confirm, &to, ("ok", "OK"), &[])?;
-    expect(b, &r, "QMC3101")?;
     // 5. Its codes in the history; the installer's first screen in the
     // terminal window.
     let history = format!("/qsmc/refcodes?ms={name}&p={PART}");
@@ -508,19 +436,141 @@ pub fn host_pages(run: &crate::suite::base::Run<'_>) -> Result<String, String> {
     ))
 }
 
+/// What the wizard is given for one partition.
+pub(crate) struct Wizard<'w> {
+    pub host: &'w str,
+    pub part: &'w str,
+    pub about: &'w str,
+    pub profile: &'w str,
+    /// The switch of its Ethernet adapter.
+    pub switch: &'w str,
+    /// Its virtual disk, `POOL/NAME`.
+    pub backing: &'w str,
+    /// The media library's image in its OPT01.
+    pub image: &'w str,
+}
+
+/// A partition made by the wizard, shared, 2048 MB, with an Ethernet
+/// adapter, the virtual disk and OPT01 holding the image, its IPL from
+/// D in manual: its ID and the wizard's message.
+pub(crate) fn wizard(b: &mut Browser, w: &Wizard<'_>) -> Result<(String, String), String> {
+    let first = page(b, &format!("{}?ms={}", step(1), w.host))?;
+    let id = field(&first, &step(1), "id");
+    next(b, 1, &[("id", &id), ("n", w.part), ("d", w.about)])?;
+    next(b, 2, &[("p", w.profile), ("dft", "on")])?;
+    next(
+        b,
+        3,
+        &[
+            ("m", "shared"),
+            ("min", "0.50"),
+            ("des", "1.00"),
+            ("max", "2.00"),
+            ("vmin", "1"),
+            ("vdes", "1"),
+            ("vmax", "2"),
+        ],
+    )?;
+    next(b, 4, &[("min", "2048"), ("des", "2048"), ("max", "2048")])?;
+    next(b, 5, &[])?;
+    let s6 = page(b, &step(6))?;
+    let add = post_on(b, &s6, &step(6), ("add", "Add..."), &[("t", "Ethernet")])?;
+    let r = post_on(
+        b,
+        &add.text(),
+        &step(6),
+        ("keep", "OK"),
+        &[("sw", w.switch), ("vlan", "1")],
+    )?;
+    if r.status != 303 {
+        return Err(format!(
+            "the Ethernet adapter's OK: {}",
+            message_of(&r.text())
+        ));
+    }
+    let s6 = page(b, &step(6))?;
+    let add = post_on(
+        b,
+        &s6,
+        &step(6),
+        ("add", "Add..."),
+        &[("t", "SCSI client (virtual disk)")],
+    )?;
+    let backing = w.backing;
+    if add.status != 200 || !add.text().contains(backing) {
+        return Err(format!(
+            "step 6's Add does not offer {backing}: {}",
+            add.status
+        ));
+    }
+    let r = post_on(
+        b,
+        &add.text(),
+        &step(6),
+        ("keep", "OK"),
+        &[("disk", backing), ("req", "on")],
+    )?;
+    if r.status != 303 {
+        return Err(format!("the adapter's OK: {}", message_of(&r.text())));
+    }
+    next(b, 6, &[])?;
+    next(b, 7, &[("opt", "on"), ("iso", w.image)])?;
+    next(
+        b,
+        8,
+        &[
+            (
+                "src",
+                "D (optical/install) - first install from mounted ISO",
+            ),
+            ("key", "Manual"),
+            ("bm", "Service - manual IPL"),
+        ],
+    )?;
+    let r = post_form(b, &step(9), ("finish", "Finish"), &[])?;
+    let made = message_of(&expect(b, &r, "QMC3130")?);
+    Ok((id, made))
+}
+
+/// Activate partition `id` of `host` with `set`: its confirmation's page,
+/// once its OK is answered with QMC3101.
+pub(crate) fn activate(
+    b: &mut Browser,
+    host: &str,
+    id: &str,
+    set: &[(&str, &str)],
+) -> Result<String, String> {
+    let path = format!("/qsmc/partition/{host}/{id}/activate");
+    let r = post_form(b, &path, ("ok", "OK"), set)?;
+    let to = r
+        .header("location")
+        .ok_or_else(|| {
+            format!(
+                "Activate did not lead to its confirmation: {} {}",
+                r.status,
+                message_of(&r.text())
+            )
+        })?
+        .to_string();
+    let confirm = page(b, &to)?;
+    let r = post_on(b, &confirm, &to, ("ok", "OK"), &[])?;
+    expect(b, &r, "QMC3101")?;
+    Ok(confirm)
+}
+
 /// The partition under test, at its host.
-struct Part {
-    host: String,
-    id: String,
+pub(crate) struct Part {
+    pub host: String,
+    pub id: String,
 }
 
 impl Part {
-    fn at(&self, tab: &str) -> String {
+    pub fn at(&self, tab: &str) -> String {
         format!("/qsmc/partition/{}/{}/{tab}", self.host, self.id)
     }
 
     /// Its state as General shows it.
-    fn state(&self, b: &mut Browser) -> Result<String, String> {
+    pub fn state(&self, b: &mut Browser) -> Result<String, String> {
         let g = page(b, &self.at("general"))?;
         Ok(g.split("<th>State</th>")
             .nth(1)
@@ -530,9 +580,9 @@ impl Part {
     }
 
     /// Wait until its state is `want`.
-    fn reaches(&self, b: &mut Browser, want: &str, within: Duration) -> Result<(), String> {
+    pub fn reaches(&self, b: &mut Browser, want: &str, within: Duration) -> Result<(), String> {
         let mut last = String::new();
-        until(&format!("{PART} {want}"), within, || {
+        until(&format!("partition {} {want}", self.id), within, || {
             last = self.state(b)?;
             if last != want {
                 std::thread::sleep(Duration::from_secs(3));
@@ -545,7 +595,7 @@ impl Part {
 
 /// A form with a confirmation (shut down): the form's OK, then the
 /// confirmation's; message `id` shown.
-fn confirmed(
+pub(crate) fn confirmed(
     b: &mut Browser,
     path: &str,
     set: &[(&str, &str)],
@@ -567,7 +617,7 @@ fn confirmed(
 }
 
 /// A date as the console writes them, its format taken from `sample`.
-fn date_as(y: i64, m: u32, d: u32, sample: &str) -> String {
+pub(crate) fn date_as(y: i64, m: u32, d: u32, sample: &str) -> String {
     if sample.contains('.') {
         format!("{d:02}.{m:02}.{:02}", y % 100)
     } else if sample.contains('-') {
@@ -578,7 +628,7 @@ fn date_as(y: i64, m: u32, d: u32, sample: &str) -> String {
 }
 
 /// The console's display offset in minutes, from the add form's words.
-fn offset(add: &str) -> i64 {
+pub(crate) fn offset(add: &str) -> i64 {
     let Some(z) = add
         .split("console time zone, ")
         .nth(1)

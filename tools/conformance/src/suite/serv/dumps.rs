@@ -215,7 +215,7 @@ pub fn dumps(run: &crate::suite::base::Run<'_>) -> Result<String, String> {
 
 /// What Python's `zipfile`, a standard tool, says of `args`, or why it
 /// failed.
-fn zipfile(args: &[&str]) -> Result<Vec<u8>, String> {
+pub(crate) fn zipfile(args: &[&str]) -> Result<Vec<u8>, String> {
     let out = Command::new("python3")
         .args(["-I", "-m", "zipfile"])
         .args(args)
@@ -232,7 +232,7 @@ fn zipfile(args: &[&str]) -> Result<Vec<u8>, String> {
 }
 
 /// Every file under `dir`, by its path from `dir`, with its bytes.
-fn files_under(dir: &std::path::Path) -> Vec<(String, Vec<u8>)> {
+pub(crate) fn files_under(dir: &std::path::Path) -> Vec<(String, Vec<u8>)> {
     let mut out = Vec::new();
     let mut todo = vec![dir.to_path_buf()];
     while let Some(d) = todo.pop() {

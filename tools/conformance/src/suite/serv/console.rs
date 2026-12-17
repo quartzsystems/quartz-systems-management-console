@@ -61,7 +61,7 @@ fn differ(a: &BTreeMap<String, (u64, u64)>, b: &BTreeMap<String, (u64, u64)>) ->
 }
 
 /// Begin the console's own install from its confirmation.
-fn install_console(b: &mut Browser) -> Result<(), String> {
+pub(crate) fn install_console(b: &mut Browser) -> Result<(), String> {
     let path = "/qsmc/confirm/update-install?t=console";
     let a = b.get(path)?;
     if a.status != 200 {
@@ -112,7 +112,7 @@ fn ends(guest: &mut Guest<'_>, within: Duration) -> Result<(), String> {
 }
 
 /// The level the console's row of Code updates says is installed.
-fn installed_level(b: &mut Browser) -> Result<String, String> {
+pub(crate) fn installed_level(b: &mut Browser) -> Result<String, String> {
     let t = page(b, "/qsmc/updates/code")?;
     let r = row(&t, CONSOLE_ROW);
     Ok([qsmc_here(), qsmc_next()]
@@ -122,14 +122,14 @@ fn installed_level(b: &mut Browser) -> Result<String, String> {
 }
 
 /// The name of the update image at `path`.
-pub(super) fn file_name(path: &Path) -> String {
+pub(crate) fn file_name(path: &Path) -> String {
     path.file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default()
 }
 
 /// The images the suites install.
-fn images<'p>(run: &'p Run<'_>) -> Result<(&'p PathBuf, &'p PathBuf), String> {
+pub(crate) fn images<'p>(run: &'p Run<'_>) -> Result<(&'p PathBuf, &'p PathBuf), String> {
     let next = run
         .image
         .next

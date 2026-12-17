@@ -17,7 +17,7 @@
 
 mod audit;
 pub(crate) mod console;
-mod dumps;
+pub(crate) mod dumps;
 mod events;
 mod host;
 mod local;

@@ -24,6 +24,9 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 
+/// The release signing key's variable.
+const SIGNING_KEY: &str = "QSMC_SIGNING_KEY";
+
 /// A variant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
 pub enum Variant {
@@ -102,32 +105,33 @@ impl Variant {
     /// built.
     pub fn prepare(self, test: &Path, to: &Path) -> Result<()> {
         self.check()?;
-        let key = test.join("keys").join("dev.ed25519");
-        if !key.is_file() {
-            bail!(
-                "{} is missing: build the test image first (`--test-image all`)",
-                key.display()
-            );
-        }
-        fs::create_dir_all(to.join("keys"))?;
-        let mine = to.join("keys").join("dev.ed25519");
         let signer = match self {
             Variant::Rotated => Some(conformance::streams::keys::next_signer()),
             Variant::Stranger => Some(conformance::streams::keys::stranger_signer()),
             Variant::Next | Variant::Broken => None,
         };
-        match signer {
-            Some(k) => fs::write(
-                &mine,
-                format!(
-                    "{}
-",
-                    hex::encode(k.to_bytes())
-                ),
-            )?,
-            None => {
-                fs::copy(&key, &mine)?;
+        // A test image signed with a release-style key (the joint gate's):
+        // its next and broken levels are signed by the same key.
+        let given = std::env::var_os(SIGNING_KEY).is_some();
+        if given && signer.is_some() {
+            bail!(
+                "the {} variant is signed by a key of its own: build it without {SIGNING_KEY}",
+                self.dir()
+            );
+        }
+        fs::create_dir_all(to.join("keys"))?;
+        let mine = to.join("keys").join("dev.ed25519");
+        if let Some(k) = signer {
+            fs::write(&mine, format!("{}\n", hex::encode(k.to_bytes())))?;
+        } else if !given {
+            let key = test.join("keys").join("dev.ed25519");
+            if !key.is_file() {
+                bail!(
+                    "{} is missing: build the test image first (`--test-image all`)",
+                    key.display()
+                );
             }
+            fs::copy(&key, &mine)?;
         }
         let cat = test.join("qsvs-catalogue");
         if cat.is_dir() {

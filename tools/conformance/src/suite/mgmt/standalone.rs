@@ -46,7 +46,7 @@ fn svc(s: &mut Session, line: &str, within: Duration) -> Result<String, String> 
     Ok(out[..out.find(PROMPT).unwrap_or(out.len())].to_string())
 }
 
-fn cmd(s: &mut Session, line: &str) -> Result<String, String> {
+pub(crate) fn cmd(s: &mut Session, line: &str) -> Result<String, String> {
     svc(s, line, Duration::from_secs(60))
 }
 
@@ -180,7 +180,7 @@ fn pairing_password(s: &mut Session) -> Result<String, String> {
 }
 
 /// The screen a new window's socket is sent first.
-fn shown(b: &Browser, window: &str) -> Result<String, String> {
+pub(crate) fn shown(b: &Browser, window: &str) -> Result<String, String> {
     let mut ws = b.websocket(&format!("{window}/ws"))?;
     let end = Instant::now() + Duration::from_secs(15);
     while Instant::now() < end && !ws.closed {
@@ -196,7 +196,12 @@ fn shown(b: &Browser, window: &str) -> Result<String, String> {
 }
 
 /// Wait for `wanted` on the window's screen.
-fn screen_of(b: &Browser, window: &str, wanted: &str, within: Duration) -> Result<String, String> {
+pub(crate) fn screen_of(
+    b: &Browser,
+    window: &str,
+    wanted: &str,
+    within: Duration,
+) -> Result<String, String> {
     let end = Instant::now() + within;
     let mut last = String::new();
     while Instant::now() < end {
@@ -266,7 +271,7 @@ fn same_rows(display: &str, rows: &[String]) -> bool {
 }
 
 /// The codes on the first page of the history.
-fn codes(page: &str) -> Vec<String> {
+pub(crate) fn codes(page: &str) -> Vec<String> {
     page.split("/qsmc/refcode/")
         .skip(1)
         .filter_map(|s| s.get(..8))
@@ -275,7 +280,7 @@ fn codes(page: &str) -> Vec<String> {
 }
 
 /// The control panel's options: each one's number and text.
-fn options(page: &str) -> Vec<(u8, String)> {
+pub(crate) fn options(page: &str) -> Vec<(u8, String)> {
     page.split("<option")
         .skip(1)
         .filter_map(|s| {

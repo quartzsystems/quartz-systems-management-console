@@ -19,6 +19,7 @@
 
 pub mod base;
 pub mod install;
+pub mod joint;
 pub mod mgmt;
 pub mod parts;
 pub mod plans;
@@ -176,6 +177,7 @@ impl Suite {
                 .chain(serv::NAMED)
                 .chain(plans::NAMED)
                 .chain(sec::NAMED)
+                .chain(joint::NAMED)
                 .any(|(n, _)| only == Some(*n));
         if let Some(name) = only
             && !names(media).contains(&name)
@@ -210,6 +212,7 @@ impl Suite {
                 .chain(serv::NAMED)
                 .chain(plans::NAMED)
                 .chain(sec::NAMED)
+                .chain(joint::NAMED)
                 .filter(|(n, _)| only == Some(*n));
             for (name, suite) in all.filter(|(n, _)| wanted(n)).chain(named) {
                 let report = self.base(name, *suite)?;

@@ -1,0 +1,274 @@
+// Copyright (C), 2026 Quartz Systems. Some rights reserved. This work is
+// licensed under the terms of the MIT license which can be found in the
+// root directory of this project.
+
+//! Step 10, through all of it: no service of either product restarted
+//! (each one's process and failures as PID 1 says them, from one IPL to
+//! the next the gate made), no problem opened that a step did not
+//! cause, and both products' dumps free of secrets.
+
+use std::collections::BTreeMap;
+
+use supervise::control::HostStatus;
+
+use super::host::Host;
+use crate::suite::base::channel;
+use crate::suite::mgmt::page;
+use crate::suite::serv::dumps::{files_under, zipfile};
+use crate::suite::web::Console;
+use crate::web::Browser;
+
+/// Each service's process and failures.
+type Services = BTreeMap<String, (u32, u32)>;
+
+pub(super) fn services(s: &HostStatus) -> Services {
+    s.services
+        .iter()
+        .map(|v| (v.name.clone(), (v.pid, v.failures)))
+        .collect()
+}
+
+/// What changed between two readings: a service started again, or one
+/// that failed.
+pub(super) fn restarted(before: &Services, now: &Services) -> Vec<String> {
+    now.iter()
+        .filter_map(|(n, (pid, failures))| {
+            let (was, failed) = before.get(n).copied().unwrap_or((*pid, 0));
+            (*failures > failed || (was != 0 && *pid != was))
+                .then(|| format!("{n} (process {was} to {pid}, {failures} failures)"))
+        })
+        .collect()
+}
+
+/// The problem numbers a page of Serviceable events lists.
+pub fn problems(html: &str) -> Vec<u64> {
+    html.split("<tr")
+        .filter_map(|r| {
+            r.split("/qsmc/event/")
+                .nth(1)?
+                .split('"')
+                .next()?
+                .parse()
+                .ok()
+        })
+        .collect()
+}
+
+/// The readings the gate holds to.
+pub struct Health {
+    console: Services,
+    host: Services,
+    problems: Vec<u64>,
+    /// The problems each step opened, as it was allowed to.
+    pub caused: Vec<(String, Vec<u64>)>,
+}
+
+impl Health {
+    /// The first readings.
+    ///
+    /// # Errors
+    /// A status could not be read.
+    pub fn first(c: &mut Console<'_>, host: &mut Host<'_>) -> Result<Self, String> {
+        let console = services(&channel(&mut c.guest)?.status()?);
+        let host = services(&host.status()?);
+        let problems = problems(&page(&mut c.browser, "/qsmc/events?s=All&rows=100")?);
+        Ok(Self {
+            console,
+            host,
+            problems,
+            caused: Vec::new(),
+        })
+    }
+
+    /// The console's readings again after an IPL the gate made.
+    ///
+    /// # Errors
+    /// Its status could not be read.
+    pub fn console_ipl(&mut self, c: &mut Console<'_>) -> Result<(), String> {
+        self.console = services(&channel(&mut c.guest)?.status()?);
+        Ok(())
+    }
+
+    /// The host's readings again after an IPL the gate made.
+    ///
+    /// # Errors
+    /// Its status could not be read.
+    pub fn host_ipl(&mut self, host: &mut Host<'_>) -> Result<(), String> {
+        self.host = services(&host.status()?);
+        Ok(())
+    }
+
+    /// After step `step`: no service started again on either side, and
+    /// no problem opened unless the step `opens` them.
+    ///
+    /// # Errors
+    /// What restarted or opened.
+    pub fn after(
+        &mut self,
+        step: &str,
+        c: &mut Console<'_>,
+        host: &mut Host<'_>,
+        opens: bool,
+    ) -> Result<(), String> {
+        let console = services(&channel(&mut c.guest)?.status()?);
+        let at_host = services(&host.status()?);
+        let mut wrong: Vec<String> = restarted(&self.console, &console)
+            .into_iter()
+            .map(|s| format!("the console's {s}"))
+            .chain(
+                restarted(&self.host, &at_host)
+                    .into_iter()
+                    .map(|s| format!("the host's {s}")),
+            )
+            .collect();
+        self.console = console;
+        self.host = at_host;
+        let now = problems(&page(&mut c.browser, "/qsmc/events?s=All&rows=100")?);
+        let new: Vec<u64> = now
+            .iter()
+            .copied()
+            .filter(|n| !self.problems.contains(n))
+            .collect();
+        if !new.is_empty() {
+            if opens {
+                self.caused.push((step.to_string(), new.clone()));
+            } else {
+                let shown: Vec<String> = new
+                    .iter()
+                    .map(|n| {
+                        let t = page(&mut c.browser, &format!("/qsmc/event/{n}"))
+                            .map(|t| crate::suite::parts::plain(&t))
+                            .unwrap_or_default();
+                        format!("{n}: {}", &t[..t.len().min(300)])
+                    })
+                    .collect();
+                wrong.push(format!("problems no step caused: {}", shown.join(" | ")));
+            }
+        }
+        self.problems = now;
+        if wrong.is_empty() {
+            Ok(())
+        } else {
+            Err(format!("after {step}: {}", wrong.join("; ")))
+        }
+    }
+}
+
+/// The first of `secrets` in `bytes`, by its first characters.
+fn holds(bytes: &[u8], secrets: &[String]) -> Option<String> {
+    let text = String::from_utf8_lossy(bytes);
+    secrets
+        .iter()
+        .find(|s| text.contains(s.as_str()))
+        .map(|s| format!("{}...", &s[..s.len().min(6)]))
+}
+
+/// Download dump `key` to `file`; an archive opened into `dir`: each
+/// entry's bytes, or the file's own.
+fn opened(
+    b: &Browser,
+    key: &str,
+    file: &std::path::Path,
+    dir: &std::path::Path,
+) -> Result<Vec<(String, Vec<u8>)>, String> {
+    let mut out = std::fs::File::create(file).map_err(|e| e.to_string())?;
+    let mut werr = None;
+    let got = b.stream_get(&format!("/qsmc/dumps/download?d={key}"), None, |bytes| {
+        if let Err(e) = std::io::Write::write_all(&mut out, bytes) {
+            werr = Some(e);
+        }
+    })?;
+    if let Some(e) = werr {
+        return Err(e.to_string());
+    }
+    drop(out);
+    if got.status != 200 || got.read == 0 {
+        return Err(format!("dump {key} answered {}", got.status));
+    }
+    let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
+    if !bytes.starts_with(b"PK") {
+        return Ok(vec![(key.to_string(), bytes)]);
+    }
+    let _ = std::fs::remove_dir_all(dir);
+    let path = file.to_string_lossy().into_owned();
+    zipfile(&["-e", &path, &dir.to_string_lossy()])?;
+    Ok(files_under(dir))
+}
+
+/// The console's dump, taken now, and every dump of `host`'s own
+/// (partition 0) when one is named, downloaded and opened: none holds a
+/// secret of `secrets`. What was looked at.
+///
+/// # Errors
+/// A dump could not be had, or one holds a secret.
+pub fn dumps_clean(
+    run: &crate::suite::base::Run<'_>,
+    b: &mut Browser,
+    host: Option<&str>,
+    secrets: &[String],
+) -> Result<String, String> {
+    let token = b.csrf("/qsmc/dumps")?;
+    let r = b.post("/qsmc/dumps/take", &[("csrf", &token)])?;
+    let t = crate::suite::parts::expect(b, &r, qmcmsg::DUMP_TAKEN.id)?;
+    let name = t
+        .split(consdump::KIND.prefix)
+        .nth(1)
+        .and_then(|r| r.split(".zip").next())
+        .map(|r| format!("{}{r}.zip", consdump::KIND.prefix))
+        .ok_or("the message names no dump")?;
+    let mut keys = vec![format!(":0:{name}")];
+    let list = page(b, "/qsmc/dumps?rows=100")?;
+    if let Some(host) = host {
+        keys.extend(
+            list.split("/qsmc/dumps/download?d=")
+                .skip(1)
+                .filter_map(|s| s.split('"').next())
+                .map(|k| k.replace("&amp;", "&"))
+                .filter(|k| k.starts_with(&format!("{host}:0:"))),
+        );
+        keys.dedup();
+        if keys.len() < 2 {
+            return Err(format!("the host {host} has no dump of its own listed"));
+        }
+    }
+    let mut looked = Vec::new();
+    for (i, key) in keys.iter().enumerate() {
+        let files = opened(
+            b,
+            key,
+            &run.file(&format!("dump-{i}")),
+            &run.file(&format!("dump-{i}-opened")),
+        )?;
+        for (n, bytes) in &files {
+            if let Some(s) = holds(bytes, secrets) {
+                return Err(format!("dump {key}'s {n} holds a secret ({s})"));
+            }
+        }
+        looked.push(format!("{key} ({} files)", files.len()));
+    }
+    Ok(looked.join(", "))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_process_started_again_or_a_failure_is_a_restart() {
+        let a: Services = [("webd".into(), (10, 0)), ("mgmtd".into(), (11, 0))].into();
+        let same = a.clone();
+        assert!(restarted(&a, &same).is_empty());
+        let b: Services = [("webd".into(), (12, 0)), ("mgmtd".into(), (11, 1))].into();
+        assert_eq!(restarted(&a, &b).len(), 2);
+    }
+
+    #[test]
+    fn a_secret_is_found_and_shown_cut() {
+        let s = vec!["service tools 1".to_string()];
+        assert_eq!(
+            holds(b"a service tools 1 b", &s).as_deref(),
+            Some("servic...")
+        );
+        assert!(holds(b"nothing", &s).is_none());
+    }
+}
