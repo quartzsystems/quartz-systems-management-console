@@ -77,13 +77,13 @@ fn system_plan(data: &[u8]) {
 }
 
 /// A request as the web server takes it once `qsweb` has read it: its
-/// framing, the redirect on 80, which never leaves the console, and its
-/// form.
+/// framing as `qsweb` judges it, the redirect on 80, which never leaves
+/// the console, and its form.
 fn web_request(data: &[u8]) {
     let Ok(req) = qsweb::http::request::read_request(&mut &data[..], &mut Vec::new()) else {
         return;
     };
-    let _ = webd::serve::framing_refused(&req);
+    let _ = qsweb::http::request::framing(&req);
     let to = webd::serve::https_location(&req, "QSMC123456", "10.0.0.1");
     let host = to
         .strip_prefix("https://")

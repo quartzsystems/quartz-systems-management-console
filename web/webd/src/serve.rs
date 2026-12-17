@@ -60,64 +60,6 @@ pub fn secured(r: Response) -> Response {
     r.with("Strict-Transport-Security", HSTS)
 }
 
-/// The connections whose request was refused for its framing: `qsweb`
-/// would carry on, so each request after it is refused too, never acted
-/// on, and the connection is read no further ([`crate::listen`]).
-static ENDED: std::sync::Mutex<Vec<std::net::SocketAddr>> = std::sync::Mutex::new(Vec::new());
-
-fn end(peer: &Peer) {
-    if let Ok(mut v) = ENDED.lock() {
-        v.push(peer.addr);
-    }
-}
-
-/// Whether the connection from `addr` had a request refused for its
-/// framing.
-pub fn ended(addr: std::net::SocketAddr) -> bool {
-    ENDED
-        .lock()
-        .is_ok_and(|v| !v.is_empty() && v.contains(&addr))
-}
-
-/// The connection from `addr` is closed.
-pub fn forget(addr: std::net::SocketAddr) {
-    if let Ok(mut v) = ENDED.lock() {
-        v.retain(|a| *a != addr);
-    }
-}
-
-/// [`framing_refused`], or a request after one on its connection.
-fn refused(req: &Request, peer: &Peer) -> Option<Response> {
-    if let Some(r) = framing_refused(req) {
-        end(peer);
-        return Some(r);
-    }
-    ended(peer.addr).then(|| {
-        qsweb::http::plain(400, "The request's length is not said one way.")
-            .with("Connection", "close")
-    })
-}
-
-/// A request whose body could be read two ways is refused: a length and
-/// chunks both, two lengths, or a transfer coding other than `chunked`
-/// (`docs/SECURITY.md`). `qsweb` reads it one way; a request another
-/// reader would see as two is never acted on.
-pub fn framing_refused(req: &Request) -> Option<Response> {
-    let count = |name: &str| req.headers.iter().filter(|(k, _)| k == name).count();
-    let (lengths, codings) = (count("content-length"), count("transfer-encoding"));
-    let coding_ok = req
-        .header("transfer-encoding")
-        .is_none_or(|t| t.trim().eq_ignore_ascii_case("chunked"));
-    if lengths > 1 || codings > 1 || (lengths == 1 && codings == 1) || !coding_ok {
-        Some(
-            qsweb::http::plain(400, "The request's length is not said one way.")
-                .with("Connection", "close"),
-        )
-    } else {
-        None
-    }
-}
-
 /// The stylesheet, or `304` when the client has it.
 pub fn stylesheet(req: &Request) -> Response {
     asset(req, css(), "text/css")
@@ -192,9 +134,6 @@ impl Handler for Site {
     }
 
     fn handle(&self, req: &Request, peer: &Peer) -> Response {
-        if let Some(r) = refused(req, peer) {
-            return secured(r);
-        }
         let r = if req.path == CSS_PATH {
             if req.method == "GET" || req.method == "HEAD" {
                 stylesheet(req)
@@ -216,17 +155,10 @@ impl Handler for Site {
     }
 
     fn streams(&self, req: &Request, peer: &Peer) -> bool {
-        // A request refused for its framing is answered before its body
-        // is read, and its connection is closed after.
-        framing_refused(req).is_some()
-            || ended(peer.addr)
-            || (req.path != CSS_PATH && req.path != NAV_PATH && self.pages.streams(req, peer))
+        req.path != CSS_PATH && req.path != NAV_PATH && self.pages.streams(req, peer)
     }
 
     fn handle_stream(&self, req: &Request, body: &mut dyn std::io::Read, peer: &Peer) -> Response {
-        if let Some(r) = refused(req, peer) {
-            return secured(r);
-        }
         secured(self.pages.page_stream(req, body, peer))
     }
 }
@@ -327,51 +259,56 @@ mod tests {
         assert_eq!(url_host("fe80::1".parse().unwrap()), "[fe80::1]");
     }
 
-    #[test]
-    fn a_body_said_two_ways_is_refused() {
-        let with = |headers: &[(&str, &str)]| {
-            let mut r = request("/qsmc/signon", None);
-            for (k, v) in headers {
-                r.headers.push(((*k).into(), (*v).into()));
-            }
-            framing_refused(&r).map(|r| r.status)
-        };
-        assert_eq!(with(&[("content-length", "4")]), None);
-        assert_eq!(with(&[("transfer-encoding", "chunked")]), None);
-        for two in [
-            &[("content-length", "4"), ("transfer-encoding", "chunked")][..],
-            &[("content-length", "4"), ("content-length", "5")],
-            &[
-                ("transfer-encoding", "chunked"),
-                ("transfer-encoding", "chunked"),
-            ],
-            &[("transfer-encoding", "gzip, chunked")],
-            &[("transfer-encoding", "xchunked")],
-        ] {
-            assert_eq!(with(two), Some(400), "{two:?}");
+    /// A connection of bytes in and out.
+    struct Duplex {
+        input: std::io::Cursor<Vec<u8>>,
+        output: Vec<u8>,
+    }
+
+    impl std::io::Read for Duplex {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            self.input.read(buf)
+        }
+    }
+
+    impl std::io::Write for Duplex {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.output.extend_from_slice(buf);
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
         }
     }
 
     #[test]
-    fn what_follows_a_refused_body_on_its_connection_is_refused() {
+    fn a_body_said_two_ways_is_refused_and_nothing_after_it() {
+        // `qsweb` refuses it before its body is read and closes the
+        // connection: the request smuggled after it is never answered.
+        let site = Site {
+            pages: Arc::new(NoPages),
+        };
         let peer = Peer {
             addr: "192.0.2.7:40000".parse().unwrap(),
             secure: true,
         };
-        let other = Peer {
-            addr: "192.0.2.7:40001".parse().unwrap(),
-            secure: true,
-        };
-        let mut two = request("/qsmc/signon", None);
-        two.headers.push(("content-length".into(), "0".into()));
-        two.headers
-            .push(("transfer-encoding".into(), "chunked".into()));
-        assert_eq!(refused(&two, &peer).map(|r| r.status), Some(400));
-        let next = request("/qsmc/welcome", None);
-        assert_eq!(refused(&next, &peer).map(|r| r.status), Some(400));
-        assert!(refused(&next, &other).is_none());
-        forget(peer.addr);
-        assert!(refused(&next, &peer).is_none());
+        for framing in [
+            "Content-Length: 4\r\nTransfer-Encoding: chunked\r\n",
+            "Content-Length: 4\r\nContent-Length: 5\r\n",
+            "Transfer-Encoding: gzip, chunked\r\n",
+        ] {
+            let bytes = format!(
+                "POST /qsmc/signon HTTP/1.1\r\nHost: a\r\n{framing}\r\n0\r\n\r\nGET /qsmc/ HTTP/1.1\r\nHost: a\r\n\r\n"
+            );
+            let mut d = Duplex {
+                input: std::io::Cursor::new(bytes.into_bytes()),
+                output: Vec::new(),
+            };
+            qsweb::http::serve(&mut d, &peer, &site);
+            let out = String::from_utf8_lossy(&d.output);
+            assert!(out.starts_with("HTTP/1.1 400"), "{framing}: {out}");
+            assert_eq!(out.matches("HTTP/1.1 ").count(), 1, "{framing}: {out}");
+        }
     }
 
     #[test]
