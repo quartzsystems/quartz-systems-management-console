@@ -1128,9 +1128,9 @@ fn the_tree_keeps_several_groups_open_and_its_glyphs_stay_on_the_page() {
 }
 
 #[test]
-fn a_refused_upload_reads_its_whole_body_before_it_answers() {
-    // A connection closed with the browser still sending is reset: the
-    // browser shows that, not the page saying why.
+fn a_refused_upload_answers_from_its_first_parts() {
+    // `qsweb` sends the answer at once and reads the rest itself, so the
+    // page reads no more of the image than its first parts.
     let (app, _, dir) = app("upload-drain");
     let mut b = Browser {
         app: &app,
@@ -1163,10 +1163,10 @@ fn a_refused_upload_reads_its_whole_body_before_it_answers() {
     let mut stream = std::io::Cursor::new(body);
     let resp = app.page_stream(&r, &mut stream, &peer("192.0.2.10"));
     assert_eq!(resp.status, 403);
-    assert_eq!(
-        stream.position(),
-        stream.get_ref().len() as u64,
-        "the body was not read to its end"
+    assert!(
+        stream.position() < stream.get_ref().len() as u64 / 2,
+        "the page read {} bytes of the image it refused",
+        stream.position()
     );
     let _ = std::fs::remove_dir_all(dir);
 }

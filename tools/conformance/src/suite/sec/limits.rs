@@ -180,7 +180,6 @@ fn uploads(lab: &mut Lab<'_>) -> Result<String, String> {
         bytes,
         announce: None,
         cut: None,
-        head_only: false,
         label: "lim".into(),
     };
     let mut running = Vec::new();

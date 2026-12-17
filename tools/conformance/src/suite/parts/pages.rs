@@ -617,7 +617,6 @@ pub fn roles(run: &crate::suite::base::Run<'_>) -> Result<String, String> {
                 bytes: 64 * 2048,
                 announce: None,
                 cut: None,
-                head_only: *role != Role::Administrator,
                 label: "ROLES".into(),
             },
         )?;

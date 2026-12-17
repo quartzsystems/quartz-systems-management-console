@@ -117,7 +117,6 @@ fn upload(name: &str, bytes: u64, csrf: &str) -> Upload {
         bytes,
         announce: None,
         cut: None,
-        head_only: false,
         label: name.trim_end_matches(".iso").into(),
     }
 }
@@ -175,10 +174,9 @@ pub fn upload_image(run: &crate::suite::base::Run<'_>) -> Result<String, String>
         return Err("the cut image is in the library".into());
     }
     let cut_end = lab.fleet.tell(0, "uploaded");
-    // Past 64 GiB: refused from the parts before the file.
-    let mut huge = upload("HUGE.iso", 0, &csrf);
-    huge.announce = Some(65 << 30);
-    huge.head_only = true;
+    // Past 64 GiB, sent whole as a browser sends it: refused from the
+    // parts before the file, the answer in the browser's place at once.
+    let huge = upload("HUGE.iso", 65 << 30, &csrf);
     let t0 = Instant::now();
     let a = lab
         .c
@@ -186,6 +184,12 @@ pub fn upload_image(run: &crate::suite::base::Run<'_>) -> Result<String, String>
         .stream_upload(OPTICAL, &huge)?
         .ok_or("the large upload had no answer")?;
     let quick = t0.elapsed();
+    if quick > Duration::from_secs(10) {
+        return Err(format!(
+            "the upload past the limit was answered after {} s",
+            quick.as_secs()
+        ));
+    }
     let t = expect(&mut lab.c.browser, &a, "QMC2404")?;
     if super::host(&lab.fleet)
         .lines

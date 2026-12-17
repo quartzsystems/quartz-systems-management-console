@@ -105,7 +105,6 @@ pub fn audit(run: &crate::suite::base::Run<'_>) -> Result<String, String> {
                 bytes: 512 * 2048,
                 announce: None,
                 cut: None,
-                head_only: false,
                 label: "AUDIT".into(),
             },
         )?

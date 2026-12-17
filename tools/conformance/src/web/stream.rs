@@ -7,7 +7,8 @@
 //! then Upload's part), its `Content-Length` known before the first
 //! byte, the image made a block at a time as it is sent. Nothing of it
 //! is held whole, so an image of many gigabytes costs the harness a
-//! block's memory.
+//! block's memory. As a browser does, it stops sending when the console
+//! has answered before the body's end, and shows that answer.
 
 use std::fmt::Write as _;
 use std::io::{Read, Write};
@@ -40,8 +41,6 @@ pub struct Upload {
     /// Send this many of the image's bytes, then close: a browser that
     /// went away.
     pub cut: Option<u64>,
-    /// Send only the parts before the file, then wait for the answer.
-    pub head_only: bool,
     /// The volume identifier of the image's descriptor.
     pub label: String,
 }
@@ -120,16 +119,11 @@ impl Browser {
             bytes,
             announce: None,
             cut: None,
-            head_only: false,
             label: String::new(),
         };
         self.streamed(path, bytes, &u, |tls, req| {
-            let mut w = |b: &[u8]| {
-                tls.write_all(b)
-                    .map_err(|e| format!("the upload's body: {e}"))
-            };
-            w(req.as_bytes())?;
-            w(u.head().as_bytes())?;
+            put(tls, req.as_bytes())?;
+            put(tls, u.head().as_bytes())?;
             let mut f =
                 std::fs::File::open(file).map_err(|e| format!("{}: {e}", file.display()))?;
             let mut buf = vec![0u8; BLOCK];
@@ -138,9 +132,12 @@ impl Browser {
                 if n == 0 {
                     break;
                 }
-                w(&buf[..n])?;
+                put(tls, &buf[..n])?;
+                if answered(tls) {
+                    return Ok(false);
+                }
             }
-            w(Upload::tail().as_bytes())?;
+            put(tls, Upload::tail().as_bytes())?;
             Ok(false)
         })
     }
@@ -167,17 +164,10 @@ impl Browser {
         }
         req.push_str("\r\n");
         let sock = Self::connect(self.https)?;
-        // A paced upload waits on the host: give each write its time. A
-        // body cut short after its first parts waits for a refusal, which
-        // comes when the server's read times out (30 s, item 40).
+        // A paced upload waits on the host: give each write its time.
         let long = Some(Duration::from_secs(300));
-        let wait = if u.head_only {
-            Some(Duration::from_secs(75))
-        } else {
-            long
-        };
         sock.set_write_timeout(long).map_err(|e| e.to_string())?;
-        sock.set_read_timeout(wait).map_err(|e| e.to_string())?;
+        sock.set_read_timeout(long).map_err(|e| e.to_string())?;
         let name = ServerName::try_from(GUEST).map_err(|e| e.to_string())?;
         let conn = ClientConnection::new(self.tls.clone(), name).map_err(|e| e.to_string())?;
         let mut tls = StreamOwned::new(conn, sock);
@@ -300,20 +290,9 @@ impl Browser {
 }
 
 /// Write the request `req` and `u`'s body: whether it was cut.
-fn body(
-    tls: &mut StreamOwned<ClientConnection, std::net::TcpStream>,
-    req: &str,
-    u: &Upload,
-) -> Result<bool, String> {
-    let mut w = |b: &[u8]| {
-        tls.write_all(b)
-            .map_err(|e| format!("the upload's body: {e}"))
-    };
-    w(req.as_bytes())?;
-    w(u.head().as_bytes())?;
-    if u.head_only {
-        return Ok(false);
-    }
+fn body(tls: &mut Tls, req: &str, u: &Upload) -> Result<bool, String> {
+    put(tls, req.as_bytes())?;
+    put(tls, u.head().as_bytes())?;
     let descriptor = u.descriptor();
     let stop = u.cut.unwrap_or(u.bytes).min(u.bytes);
     let mut buf = vec![0u8; BLOCK];
@@ -321,15 +300,54 @@ fn body(
     while at < stop {
         let n = usize::try_from((stop - at).min(BLOCK as u64)).unwrap_or(BLOCK);
         fill(&mut buf[..n], at, &descriptor);
-        w(&buf[..n])?;
+        put(tls, &buf[..n])?;
         at += n as u64;
+        if answered(tls) {
+            return Ok(false);
+        }
     }
     if u.cut.is_some() {
         return Ok(true);
     }
-    w(Upload::tail().as_bytes())?;
+    put(tls, Upload::tail().as_bytes())?;
     Ok(false)
 }
+
+type Tls = StreamOwned<ClientConnection, std::net::TcpStream>;
+
+/// Write `bytes` of the upload's body.
+fn put(tls: &mut Tls, bytes: &[u8]) -> Result<(), String> {
+    tls.write_all(bytes)
+        .map_err(|e| format!("the upload's body: {e}"))
+}
+
+/// Whether the console has begun to answer: what has arrived is taken
+/// in without waiting, and an answer is data of the application's (a
+/// session ticket is not). A browser sending a body sees an answer
+/// that comes before its end, and stops; the rest of it stays in the
+/// connection for the read after.
+fn answered(tls: &mut Tls) -> bool {
+    if tls.sock.set_nonblocking(true).is_err() {
+        return false;
+    }
+    let mut ended = false;
+    loop {
+        match tls.conn.read_tls(&mut tls.sock) {
+            Ok(0) => {
+                ended = true;
+                break;
+            }
+            Ok(_) => {}
+            Err(_) => break,
+        }
+    }
+    let _ = tls.sock.set_nonblocking(false);
+    match tls.conn.process_new_packets() {
+        Ok(state) => ended || state.plaintext_bytes_to_read() > 0,
+        Err(_) => true,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -342,7 +360,6 @@ mod tests {
             bytes: 1 << 20,
             announce: None,
             cut: None,
-            head_only: false,
             label: "QSMC_TEST".into(),
         };
         let d = u.descriptor();
