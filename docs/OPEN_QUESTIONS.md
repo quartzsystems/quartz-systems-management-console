@@ -600,7 +600,7 @@ suite 10's partition steps passed there against a host at QS/VS
 `8c54d47` and QS/400 at `cb58b01` (`docs/PHASE4.md`, Evidence). The
 Dell remains for a host on real hardware.
 
-## 35. Words of `base/panels` that are still a host's (QS/VS)
+## 35. Words of `base/panels` that are still a host's (QS/VS) (closed)
 
 Found in Phase 5, taking `panels::units` and `panels::tools::power`
 (items 16 and 17). `PowerWords` gives what ends with the machine and the
@@ -614,7 +614,9 @@ line (`docs/PHASE5.md`, Step 0). The change, for QS/VS: the first line
 and the stopping words in `PowerWords`, and `units::Product` naming the
 machine in its own word.
 
-## 36. `buildaid`'s fuzz runner builds only a member of the workspace (QS/VS)
+**Closed in Phase 8 (V1R1M3):** QS/VS `9f5f6a3` put the first line and the stopping words in `PowerWords` and the machine's word in `units::Product`; the console gives its own (`0e2081d`), and the golden screens `console-restart` and `console-disk-confirm` say "the console". Its time and log help still say "the host": item 51.
+
+## 36. `buildaid`'s fuzz runner builds only a member of the workspace (QS/VS) (closed)
 
 Found in Phase 5. `buildaid::fuzz` builds the fuzzer with `-p` from the
 repository's root and runs it as `list` and `run NAME --secs`.
@@ -623,6 +625,8 @@ fuzzer brings QS/400's `release` crate, which has the name of QS/MC's.
 So `tools/build/src/host/fuzz.rs` (52 lines) stays. The change, for
 QS/VS: a manifest path in `buildaid::fuzz::Fuzzer` for a fuzzer outside
 the workspace.
+
+**Closed in Phase 8 (V1R1M3):** QS/VS `8142dad` gave `buildaid::fuzz::Fuzzer` a manifest path; `build fuzz` runs QS/MC's fuzzer through it and `tools/build/src/host/fuzz.rs` is gone (`49e8436`). The fuzzer prints its summary last, as `buildaid` reads it.
 
 ## 37. The pages built without a design (Phase 5)
 
@@ -664,7 +668,7 @@ image's upload date and read-only flag, a switch's mode, a pool's type
 and backing devices' words, the confirmation's active jobs and users
 signed on, the SCSI client's server adapter number.
 
-## 39. `httpc` names only its URL's host (QS/400)
+## 39. `httpc` names only its URL's host (QS/400) (closed)
 
 `httpc` writes `Host` from the request's URL and adds a caller's
 `Host` beside it. The harness reaches a guest through a forward on
@@ -676,7 +680,9 @@ sign-on is still its own request over the pinned TLS
 `httpc`'s. For QS/400: a request's `Host` header, when given, in place
 of the URL's, or an address to connect to beside the URL.
 
-## 40. A streamed request's answer waits for the next read (QS/400)
+**Closed in Phase 8 (V1R1M3):** QS/400 `96ba03b65` lets a caller's `Host` replace the URL's; the harness's sign-on is an `httpc` request with the browser's `Host` (`f8dfa96`), and nothing of its own speaks to 443.
+
+## 40. A streamed request's answer waits for the next read (QS/400) (closed)
 
 `qsweb::http::guard::handle_stream` sends a page's answer only when its
 pump's next read of the body returns. A page that refuses from the
@@ -686,7 +692,9 @@ before it sees the answer. A browser goes on sending, so it is told at
 once; `parts-upload` sends only the first parts and records the time.
 For QS/400: the pump stops reading when the handler has answered.
 
-## 41. `update::state_copy` takes one folder (QS/VS)
+**Closed in Phase 8 (V1R1M3):** QS/400 `9104b4131` sends the answer at once and reads up to 8 MiB more for about five seconds. The upload's refusal no longer drains the body itself, and the suites stream whole uploads, stopping when the answer comes (`ad84088`); `parts-upload` sends a 65 GiB file and is answered within ten seconds.
+
+## 41. `update::state_copy` takes one folder (QS/VS) (closed)
 
 `base/update`'s `state_copy` keeps a copy of the state directory before
 a pending slot's first IPL and puts it back on a roll back. A console's
@@ -696,7 +704,9 @@ it itself (`lic/qsmcinit/src/ipl/carry.rs`), the same rule over three
 more folders. For QS/VS: `state_copy` over a list of folders, each
 copied with its owner and mode; the console's own then goes.
 
-## 42. A removable volume belongs in `base/panels` (QS/VS)
+**Closed in Phase 8 (V1R1M3):** QS/VS `1a3e991` keeps a list of folders, each with its owner and mode. PID 1 keeps `/data/state`, `mgmt`, `web`, `fetch` and `plans` through it, the copies where V1R1M2 looks (`update/carry/...`), and `carry.rs` is gone (`5a8e959`). One difference: a folder missing at the trial gets an empty file as its copy, which V1R1M2 would rename into place on its own roll back. Every running console has all four, so nothing hangs on it.
+
+## 42. A removable volume belongs in `base/panels` (QS/VS) (closed)
 
 Option 8 of the local console mounts a removable volume to read an
 update image from or copy a dump to (`svc/console/src/service/volume.rs`):
@@ -705,6 +715,8 @@ tried in turn, read-only to read, no device files, set-user-ID or
 execution. QS/VS's Service Tools will want the same for a host. For
 QS/VS: the volume in `base/panels` (or `base/loadsource`, which knows
 the load-source disks); the console's then goes.
+
+**Closed in Phase 8 (V1R1M3):** QS/VS `a15eb4b` moved the volume into `base/panels` with a `Mounter`. PID 1 mounts and releases it for option 8 (`volume.mount`, `volume.release` notes), so the local console has no mount call and runs under Landlock like every other service (`a604839`; `sec-confined`).
 
 ## 43. Priority on Serviceable events (design)
 
@@ -792,7 +804,7 @@ The partitions' and Servers' Manage dumps, which items 32 and 38 listed
 as `QMC9030`, lead to Manage dumps from Phase 7. No function of the
 tree says it arrives in a later release (`QMC9030`) any more.
 
-## 49. `qsweb` reads a body said two ways (QS/400)
+## 49. `qsweb` reads a body said two ways (QS/400) (closed)
 
 Found in Phase 8's review. `qsweb::http::request` reads a request with
 both `Content-Length` and `Transfer-Encoding: chunked` as chunked, with
@@ -809,7 +821,9 @@ reads it no further (`webd::listen`'s `Ending`; `sec-web`). For QS/400:
 `qsweb` refusing them itself, and closing a connection when its
 handler says so; the console's check then goes.
 
-## 50. Landlock beside `base/confine` (QS/VS)
+**Closed in Phase 8 (V1R1M3):** QS/400 `b51027e0b` refuses each such request and closes the connection. The web server's own check and its `Ending` are gone (`f766b72`), and a test holds `qsweb` to it.
+
+## 50. Landlock beside `base/confine` (QS/VS) (closed)
 
 Found in Phase 8. `base/confine::sys::isolate` gives a process an empty
 root and no network, which suits QS/VS's VMM and not QS/MC's services:
@@ -819,3 +833,37 @@ of them the network. QS/MC confines its services with Landlock instead
 abstract-socket scopes), beside `base/confine`'s seccomp filter, as
 Cody chose. Landlock is product-neutral. For QS/VS: Landlock rules in
 `base/confine`; QS/MC's module then goes, and its policies stay.
+
+**Closed in Phase 8 (V1R1M3):** QS/VS `bd50e9d` and `f41ead8` put Landlock in `base/confine`. QS/MC's policies are its `Rules` and `lic/sandbox/src/landlock.rs` is gone (`383b9b9`).
+
+## 51. Help of `base/panels` that still says "host" (QS/VS)
+
+Found in Phase 8 (V1R1M3), with the pin at `cdc7db3`. The time panel's
+help says "The host keeps its clock in UTC" and the log panels' help
+"every code the host has posted": on a console, the machine is a
+console. QS/MC takes them as they are (`console-time-help`,
+`console-log-history-help`). For QS/VS: the machine's word from the
+product there too, as `units::Product` has it.
+
+## 52. HSTS on a console's own certificate (decision)
+
+Found in Phase 8 (V1R1M3). `qsweb::http::headers::apply` adds
+`Strict-Transport-Security: max-age=31536000` over TLS unless a handler
+set it. A console starts on a self-signed certificate and an
+Administrator may replace it or let it be made again for a new address:
+a browser told to hold HSTS for a year then refuses the console without
+a way through. The web server sends `max-age=0`
+(`webd::serve::HSTS`, `5e1cfdd`), which clears it. For Cody: keep 0, or
+take `qsweb`'s year once a console's certificate is always one the
+browsers trust.
+
+## 53. A host's hello leaves bit 29 out (QS/VS)
+
+Found in Phase 8 (V1R1M3). QS/400 `203aea086` gave QSI's
+`ReleaseBar` its values (bars 8 to 13), and QS/VS at `cdc7db3` has the
+release and take-back requests, but its hello does not say bit 29
+(`BLOCKED(phase11)` there). A console offers device release only to a
+host whose hello says it, so V1R1M3 leaves device release out (Section
+2 of its handoff) and the joint gate's step 2 and step 5 list it as
+waiting. For QS/VS: the hello says bit 29; then device release from the
+I/O tab, with its suites, and the gate's two steps.
