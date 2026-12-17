@@ -138,9 +138,9 @@ impl Health {
                     .iter()
                     .map(|n| {
                         let t = page(&mut c.browser, &format!("/qsmc/event/{n}"))
-                            .map(|t| crate::suite::parts::plain(&t))
+                            .map(|t| text_of(&t, &format!("Serviceable event {n}")))
                             .unwrap_or_default();
-                        format!("{n}: {}", &t[..t.len().min(300)])
+                        format!("{n}: {}", t.chars().take(600).collect::<String>())
                     })
                     .collect();
                 wrong.push(format!("problems no step caused: {}", shown.join(" | ")));
@@ -255,9 +255,45 @@ pub fn dumps_clean(
     Ok(looked.join(", "))
 }
 
+/// A page's words from its last `from` on (its heading, past the
+/// title and the crumbs), without tags, spaces run together.
+fn text_of(html: &str, from: &str) -> String {
+    let body = html.split("<body").nth(1).unwrap_or(html);
+    let mut out = String::new();
+    let mut tag = false;
+    for ch in body.chars() {
+        match ch {
+            '<' => {
+                tag = true;
+                out.push(' ');
+            }
+            '>' => tag = false,
+            _ if !tag => out.push(ch),
+            _ => {}
+        }
+    }
+    let words = crate::suite::parts::plain(&out)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    words
+        .rfind(from)
+        .map_or(words.clone(), |i| words[i..].to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_event_is_read_from_its_heading() {
+        let html = "<html><head><title>Serviceable event 2</title></head><body><p>Serviceable \
+                    event 2</p><h1>Serviceable event 2</h1><td>Reference code</td><td>B3 &amp; x</td></body>";
+        assert_eq!(
+            text_of(html, "Serviceable event 2"),
+            "Serviceable event 2 Reference code B3 & x"
+        );
+    }
 
     #[test]
     fn a_process_started_again_or_a_failure_is_a_restart() {
