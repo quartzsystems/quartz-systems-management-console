@@ -68,6 +68,12 @@ nothing new of the QS/VS hosts or QS/400 systems it manages.
   QS/VS host's hello says it yet (bit 29). The I/O tab says where. It
   comes to the console once QS/VS's does (`docs/OPEN_QUESTIONS.md`,
   item 53).
+- **A partition installed in Manual** may show a serviceable event
+  `A2009030 Partition identity differs` (its keylock normal, the
+  definition's manual) after its Licensed Internal Code is installed:
+  QS/400 says Normal for a moment before it has read its keylock. The
+  partition runs in Manual as asked; close the event. The fix is
+  QS/400's (`docs/OPEN_QUESTIONS.md`, item 54).
 - **Power on.** A managed system that is off cannot be powered on from
   the console: V1 has no page for a machine's BMC (`QMC2201`).
 - **Standalone systems' and partitions' fixes** are shown against the
