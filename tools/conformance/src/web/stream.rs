@@ -181,8 +181,8 @@ impl Browser {
         }
         // A console that refuses part way answers before it closes.
         let _ = tls.flush();
-        let mut back = Vec::new();
-        let _ = tls.read_to_end(&mut back);
+        let back = answer(&mut tls);
+        let _ = tls.sock.shutdown(std::net::Shutdown::Both);
         if back.is_empty() {
             return Err(sent
                 .err()
@@ -319,6 +319,30 @@ type Tls = StreamOwned<ClientConnection, std::net::TcpStream>;
 fn put(tls: &mut Tls, bytes: &[u8]) -> Result<(), String> {
     tls.write_all(bytes)
         .map_err(|e| format!("the upload's body: {e}"))
+}
+
+/// The answer, read to the end its `Content-Length` gives, or to the
+/// close: a console that refused an upload reads on for a while before
+/// it closes, and a browser shows the page meanwhile.
+fn answer(tls: &mut Tls) -> Vec<u8> {
+    let mut back = Vec::new();
+    let mut buf = vec![0u8; 16 * 1024];
+    loop {
+        if let Some(i) = back.windows(4).position(|w| w == b"\r\n\r\n") {
+            let length = String::from_utf8_lossy(&back[..i])
+                .split("\r\n")
+                .filter_map(|l| l.split_once(':'))
+                .find(|(k, _)| k.trim().eq_ignore_ascii_case("content-length"))
+                .and_then(|(_, v)| v.trim().parse::<usize>().ok());
+            if length.is_some_and(|n| back.len() >= i + 4 + n) {
+                return back;
+            }
+        }
+        match tls.read(&mut buf) {
+            Ok(0) | Err(_) => return back,
+            Ok(n) => back.extend_from_slice(&buf[..n]),
+        }
+    }
 }
 
 /// Whether the console has begun to answer: what has arrived is taken
