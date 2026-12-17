@@ -185,6 +185,7 @@ tools/          host tools
                     serv/: Phase 6's, events, the console's problems, dumps, streams, a host's update, the console's own update, refusals, power pulls, option 8, its dump, schedules, roles, audit;
                     plans/: Phase 7's, the pages, capture, validation, deployment, restarts, import, the plan before an update, roles and audit, backup, a real host;
                     sec/: Phase 8's, every service confined, the machine, the web server reviewed, hostile systems, secrets, limits, a key rotation, power pulls against the writers outside base/state, the fuzzers' files through the pages; by name: Secure Boot, the release's stream, the soak
+                    joint/: the joint gate, by name: a console beside a real QS/VS host installed from its ISO (`joint-host`), and a standalone QS/400 (`joint-standalone`)
     src/streams/    a stream server of the harness's own: signed indexes and a catalog under test keys, images, notes; slow, cut, wrong or absent
     golden/         every installer and local console screen, as text
   fuzz/           qsmcfuzz over QS/400's fuzzer: a backup's reader, the certificate import, what mgmtd does with a peer's messages and the servicing families', a stream's index, the update image, a system plan
@@ -263,6 +264,9 @@ QSMC_RELEASE=V1R1M4 QSMC_TEST_WEBD_BROKEN=1 cargo run -p build -- --test-image -
 cargo run -p build -- test            Phase 0's steps on the release image, then Phases 1 to 7's suites on the test image
 cargo run -p build -- test --suite mgmt-host   suite 10 on a real QS/VS host: QSMC_QSVS_DISK names its installed test disk
 cargo run -p build -- test --suite plans-real-host   Phase 7's suite 12 on the same disk: a plan of a real host deployed back to it
+cargo run -p build -- test --suite joint-host   the joint gate: QSMC_QSVS_ISO, QSMC_QSVS_UPDATE and QSMC_JOINT_QS400_ISO (docs/PHASE8.md)
+cargo run -p build -- test --suite joint-standalone   a standalone QS/400 under the gate: QSMC_QS400_IMAGE
+cargo run -p build -- test --suite serv-previous   V1R1M2's test ISO (QSMC_PREVIOUS_ISO, the same signing key) updated to this release and back
 cargo run -p sim --bin qsmcsim        the prototype's managed systems on the network, told what to do on standard input
 cargo run -p build -- fuzz            the fuzzer with coverage counters, every target 60 s, by base/buildaid (--target NAME, --secs N, --jobs N, --save-corpus)
 cargo run -p build -- test --suite <name>   one step or suite; `list` lists them
