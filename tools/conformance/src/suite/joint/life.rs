@@ -347,18 +347,26 @@ pub fn five(g: &mut Gate<'_, '_>) -> Result<String, String> {
         let prefix = format!("{}:{}:", p.host, p.id);
         let old = super::health::dump_keys(&before);
         let mut key = String::new();
+        let mut last = String::new();
         until(
             "the partition's dump listed",
             Duration::from_mins(20),
             || {
                 let t = page(b, "/qsmc/dumps?rows=100")?;
-                key = super::health::dump_keys(&t)
+                let keys = super::health::dump_keys(&t);
+                let named = t.matches(&format!("{PART}-")).count();
+                last = format!(
+                    "links {keys:?}, `{PART}-` named {named} times, {}",
+                    message_of(&t)
+                );
+                key = keys
                     .into_iter()
                     .find(|k| k.starts_with(&prefix) && !old.contains(k))
                     .unwrap_or_default();
                 Ok(!key.is_empty())
             },
-        )?;
+        )
+        .map_err(|e| format!("{e}: the page listed {last}"))?;
         let got = b.stream_get(&format!("/qsmc/dumps/download?d={key}"), None, |_| {})?;
         if got.status != 200 || got.read == 0 || got.read != got.length {
             return Err(format!(

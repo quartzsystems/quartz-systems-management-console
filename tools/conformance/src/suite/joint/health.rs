@@ -274,35 +274,21 @@ pub fn dumps_clean(
     Ok(looked.join(", "))
 }
 
-/// The dumps' keys the Dumps page links, decoded: the links' query
-/// encodes them (`QSVSJOINT%3A1%3A...`).
+/// The dumps' keys on the Dumps page: each row's checkbox (`d0`,
+/// `d1`...) has its dump's key as its value; the Download button takes
+/// the one checked.
 pub(super) fn dump_keys(html: &str) -> Vec<String> {
-    html.split("/qsmc/dumps/download?d=")
+    html.split("type=\"checkbox\" name=\"d")
         .skip(1)
-        .filter_map(|s| s.split(['"', '&']).next())
-        .map(decode)
+        .filter_map(|s| {
+            let (n, rest) = s.split_once('"')?;
+            if n.is_empty() || !n.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            let v = rest.strip_prefix(" value=\"")?.split('"').next()?;
+            Some(crate::suite::parts::plain(v))
+        })
         .collect()
-}
-
-/// `s` with its `%XX` escapes decoded.
-fn decode(s: &str) -> String {
-    let b = s.as_bytes();
-    let mut out = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'%'
-            && let Some(v) = s
-                .get(i + 1..i + 3)
-                .and_then(|h| u8::from_str_radix(h, 16).ok())
-        {
-            out.push(v);
-            i += 3;
-        } else {
-            out.push(b[i]);
-            i += 1;
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// A page's words from its last `from` on (its heading, past the
@@ -336,13 +322,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_dump_key_is_read_decoded() {
-        let html = "<a href=\"/qsmc/dumps/download?d=QSVSJOINT%3A1%3AJPART-17.core\">x</a>\
-                    <a href=\"/qsmc/dumps/download?d=%3A0%3AQSMCDUMP-1.zip&amp;y=1\">";
-        assert_eq!(
-            dump_keys(html),
-            ["QSVSJOINT:1:JPART-17.core", ":0:QSMCDUMP-1.zip"]
-        );
+    fn a_dump_key_is_read_from_its_checkbox() {
+        let html = "<td><input type=\"checkbox\" name=\"d0\" value=\"QSVSJOINT:1:JPART-17.core\"></td>\
+                    <input type=\"checkbox\" name=\"d1\" value=\":0:Q&amp;1.zip\">\
+                    <input type=\"checkbox\" name=\"all\">";
+        assert_eq!(dump_keys(html), ["QSVSJOINT:1:JPART-17.core", ":0:Q&1.zip"]);
     }
 
     #[test]
