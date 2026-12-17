@@ -6,9 +6,8 @@
 //! 443 and 80, through QEMU's forwarded ports. TLS is pinned to the
 //! certificate the harness was told to expect: a connection to any
 //! other fails. A request to 443 is QS/400's `httpc`'s, pinned; what
-//! `httpc` does not do is written here: a sign-on and a request to 80
-//! that name the guest as a browser would, bytes of a hostile client,
-//! the WebSocket.
+//! `httpc` does not do is written here: a request to 80 that names the
+//! guest as a browser would, bytes of a hostile client, the WebSocket.
 
 pub mod form;
 pub mod stream;
@@ -308,21 +307,23 @@ impl Browser {
     /// Sign on: the answer, a redirect to Welcome when it worked.
     /// It names [`Self::host`] as a browser of that address would: the
     /// console keeps an `open` change on trial when a sign-on names the
-    /// new address, and `httpc` names the forward's 127.0.0.1
-    /// (`docs/OPEN_QUESTIONS.md`, item 39).
+    /// new address, while the request goes to the forward's 127.0.0.1
+    /// (`httpc` sends a caller's `Host` in place of the URL's).
     pub fn sign_on(&mut self, user: &str, password: &str) -> Result<Answer, String> {
         let body = Self::encoded(&[("user", user), ("password", password)]);
-        let ct = [(
-            "Content-Type".to_string(),
-            "application/x-www-form-urlencoded".to_string(),
-        )];
-        let mut bytes = self
-            .head("POST", "/qsmc/signon", &ct, body.len())
-            .into_bytes();
-        bytes.extend_from_slice(body.as_bytes());
-        let a = parse(&self.raw(&bytes)?)?;
-        self.keep(&a);
-        Ok(a)
+        let host = self.host.clone();
+        self.send(
+            "POST",
+            "/qsmc/signon",
+            &[
+                ("Host".into(), host),
+                (
+                    "Content-Type".into(),
+                    "application/x-www-form-urlencoded".into(),
+                ),
+            ],
+            body.as_bytes(),
+        )
     }
 
     /// The form token of `path`'s page.
